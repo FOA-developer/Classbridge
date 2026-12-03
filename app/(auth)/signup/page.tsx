@@ -1,0 +1,15 @@
+import type { Metadata } from "next";
+import { SignUpForm } from "../AuthForms";
+
+export const metadata: Metadata = { title: "Create account" };
+
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
+  const { role } = await searchParams;
+  return (
+    <>
+      <h1 className="mb-1 text-2xl font-black">Create your ClassBridge account</h1>
+      <p className="mb-5 text-sm text-muted">Parents and guardians create a family account. Teachers create a teacher account.</p>
+      <SignUpForm initialRole={role === "teacher" ? "teacher" : "parent"} />
+    </>
+  );
+}

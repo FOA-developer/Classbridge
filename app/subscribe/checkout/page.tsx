@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SiteHeader } from "@/components/SiteHeader";
+import { requireParent } from "@/lib/session";
+import { PLANS, PLAN_PRICES } from "@/lib/curriculum/seed-data";
+import { formatPrice } from "@/lib/money";
+import { CheckoutForm } from "./CheckoutForm";
+
+export const metadata: Metadata = { title: "Checkout" };
+
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string; currency?: string }> }) {
+  await requireParent();
+  const { plan: planCode = "", currency = "NGN" } = await searchParams;
+  const plan = PLANS.find((p) => p.code === planCode);
+  const amount = PLAN_PRICES[planCode]?.[currency];
+  if (!plan || amount === undefined) notFound();
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-lg px-4 py-10">
+        <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-3 text-sm font-bold text-brown">
+          🧪 Simulated checkout. This is a prototype, and no real payment is taken. A real payment provider will replace this step.
+        </div>
+        <div className="card">
+          <h1 className="text-2xl font-black">Checkout</h1>
+          <div className="mt-4 flex items-center justify-between rounded-2xl bg-paper p-4">
+            <div>
+              <div className="font-extrabold">{plan.name}</div>
+              <div className="text-sm text-muted">{plan.kind === "family" ? `Up to ${plan.max_children} children` : "One learner"} · billed monthly</div>
+            </div>
+            <div className="text-2xl font-black">{formatPrice(amount, currency)}</div>
+          </div>
+          <CheckoutForm plan={plan.code} currency={currency} label={`Pay ${formatPrice(amount, currency)} (simulated)`} />
+        </div>
+      </main>
+    </>
+  );
+}

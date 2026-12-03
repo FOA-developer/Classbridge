@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
+import withSerwistInit from "@serwist/next";
+
+// Bump when the offline app shell changes so clients refresh the precached /offline page.
+const OFFLINE_REVISION = "2026-12-03";
+
+const withSerwist = withSerwistInit({
+  swSrc: "app/sw.ts",
+  swDest: "public/sw.js",
+  // Service workers are only enabled in production builds (`npm run build && npm start`).
+  disable: process.env.NODE_ENV === "development",
+  reloadOnOnline: false, // ConnectionStatus syncs queued work instead of reloading mid-lesson
+  additionalPrecacheEntries: [{ url: "/offline", revision: OFFLINE_REVISION }],
+});
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);

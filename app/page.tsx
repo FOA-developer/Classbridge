@@ -1,103 +1,108 @@
-import Image from "next/image";
+import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
+import { PandaFace } from "@/components/panda/Panda";
+import { COUNTRIES, LANGUAGES } from "@/lib/curriculum/seed-data";
+import { SiteFooter } from "@/components/SiteFooter";
+
+const FEATURES = [
+  { icon: "🗣️", title: "Learn in your language", body: "Lessons and explanations in English, Hausa, Yorùbá, Igbo and siSwati, and more languages are on the way." },
+  { icon: "🎯", title: "At each child's own pace", body: "Lessons match the child's class level. Practice shows what they've mastered and what needs another look." },
+  { icon: "🐼", title: "A panda study buddy", body: "Every child names their own panda. It cheers them on and guides them through each activity." },
+  { icon: "👨‍👩‍👧", title: "One family, many profiles", body: "Each child gets their own profile and progress record. Parents see simple updates and can set reminders." },
+  { icon: "🧑🏾‍🏫", title: "Teachers stay in charge", body: "Teachers paste their curriculum, link their class with a code, and see who needs extra support." },
+  { icon: "📶", title: "Works offline too", body: "Save lessons on the device and learn without internet. Progress syncs when you're back online." },
+];
 
 export default function Home() {
+  const active = LANGUAGES.filter((l) => l.status !== "planned");
+  const planned = LANGUAGES.filter((l) => l.status === "planned");
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      <SiteHeader />
+      <main>
+        <section className="relative overflow-hidden bg-gradient-to-b from-maroon-soft to-paper">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 md:grid-cols-[1.2fr_1fr] md:py-20">
+            <div>
+              <p className="chip mb-4 bg-gold-soft text-brown">Nigeria · Tanzania · Rwanda · Eswatini · Somalia</p>
+              <h1 className="text-4xl font-black leading-tight text-ink md:text-6xl">
+                Connecting every child to <span className="text-maroon">better learning</span>.
+              </h1>
+              <p className="mt-5 max-w-xl text-lg text-muted">
+                ClassBridge gives primary and secondary school children personalised lessons from their country&apos;s curriculum,
+                in a language they understand, with parents and teachers following along.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/signup?role=parent" className="btn-primary text-lg">Start as a parent</Link>
+                <Link href="/signup?role=teacher" className="btn-ghost text-lg">I&apos;m a teacher</Link>
+              </div>
+              <p className="mt-3 text-sm text-muted">Plans from ₦900/month · Teachers join free</p>
+            </div>
+            <div className="flex justify-center">
+              <div className="relative">
+                <div className="absolute -inset-6 rounded-full bg-gold-soft blur-2xl" aria-hidden />
+                <div className="relative flex flex-col items-center gap-3 rounded-[2.5rem] border-2 border-line bg-white p-8 shadow-sm">
+                  <PandaFace mood="happy" size={180} />
+                  <div className="rounded-2xl bg-green-soft px-4 py-2 text-center font-bold text-green">
+                    &ldquo;Sannu! Báwo! Ndewo! Sawubona!&rdquo;
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+        <section className="mx-auto max-w-6xl px-4 py-14">
+          <h2 className="text-3xl font-black">Built for learners, parents and teachers</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="card">
+                <div className="text-3xl" aria-hidden>{f.icon}</div>
+                <h3 className="mt-2 text-lg font-extrabold">{f.title}</h3>
+                <p className="mt-1 text-muted">{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-white py-14">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 className="text-3xl font-black">Five countries. Their own curricula.</h2>
+            <p className="mt-2 max-w-2xl text-muted">
+              Pick your country to follow its curriculum. You can switch to see another country&apos;s too.
+            </p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {COUNTRIES.map((c) => (
+                <div key={c.code} className="rounded-2xl border border-line bg-paper p-4">
+                  <div className="font-extrabold">{c.name}</div>
+                  <div className="text-xs text-muted">{c.curriculum_name}</div>
+                </div>
+              ))}
+            </div>
+            <h3 className="mt-10 text-xl font-extrabold">Languages</h3>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {active.map((l) => (
+                <span key={l.code} className="chip bg-green-soft px-3 py-1 text-sm text-green">{l.native_name}</span>
+              ))}
+              {planned.slice(0, 10).map((l) => (
+                <span key={l.code} className="chip bg-brown-soft px-3 py-1 text-sm text-brown">{l.native_name} · soon</span>
+              ))}
+              <span className="chip bg-brown-soft px-3 py-1 text-sm text-brown">+{planned.length - 10} more coming</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 py-14 text-center">
+          <h2 className="text-3xl font-black">Ready to start learning?</h2>
+          <p className="mx-auto mt-2 max-w-xl text-muted">
+            Choose Basic or Premium for one child or the whole family. Full language support comes with every plan.
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <Link href="/pricing" className="btn-gold">See plans</Link>
+            <Link href="/signup" className="btn-primary">Create account</Link>
+          </div>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      <SiteFooter />
+    </>
   );
 }
