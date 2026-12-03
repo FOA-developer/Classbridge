@@ -51,9 +51,26 @@ export default async function TeacherHome() {
               );
             })}
           </section>
-          <aside className="card h-fit">
-            <h2 className="text-lg font-extrabold">Create a class</h2>
-            <CreateClassForm countries={ref.countries} levels={ref.levels} subjects={ref.subjects} defaultCountry={s.account.country_code ?? "NG"} />
+          <aside className="space-y-4">
+            <section className="card">
+              <h2 className="text-lg font-extrabold">Create a class</h2>
+              <CreateClassForm countries={ref.countries} levels={ref.levels} subjects={ref.subjects} defaultCountry={s.account.country_code ?? "NG"} />
+            </section>
+            <section className={`card ${s.tier === "premium" ? "border-green" : "border-2 border-gold"}`}>
+              <h2 className="text-lg font-extrabold">🏫 School plan</h2>
+              {s.tier === "premium" && s.subscription ? (
+                <p className="mt-1 text-sm">
+                  Active until <strong>{new Date(s.subscription.current_period_end).toLocaleDateString()}</strong>. Every learner in your classes has full Premium access.
+                </p>
+              ) : (
+                <p className="mt-1 text-sm text-muted">
+                  ClassBridge is free for teachers. With the School plan, every learner linked to your classes gets the full library, unlimited AI help and adaptive practice.
+                </p>
+              )}
+              <Link href="/subscribe" className={`${s.tier === "premium" ? "btn-ghost" : "btn-gold"} mt-3 w-full px-4 py-2 text-sm`}>
+                {s.tier === "premium" ? "Manage plan" : "⭐ Get the School plan"}
+              </Link>
+            </section>
           </aside>
         </div>
       </main>

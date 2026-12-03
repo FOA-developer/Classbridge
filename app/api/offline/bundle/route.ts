@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession, type Child } from "@/lib/session";
+import { getSession, withChildEntitlements, type Child } from "@/lib/session";
 import { getTopicsForChild, learnerContext, resolveLesson } from "@/lib/data/learning";
 
 /**
@@ -8,16 +8,17 @@ import { getTopicsForChild, learnerContext, resolveLesson } from "@/lib/data/lea
  * exist (cached, sample or generated now) are included.
  */
 export async function GET(req: Request) {
-  const s = await getSession();
-  if (!s || s.account?.role !== "parent") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  if (!s.ent.offlineDownloads) return NextResponse.json({ error: "plan" }, { status: 403 });
+  const session = await getSession();
+  if (!session || session.account?.role !== "parent") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const url = new URL(req.url);
   const childId = url.searchParams.get("child") ?? "";
   const wanted = (url.searchParams.get("topics") ?? "").split(",").filter(Boolean);
 
-  const { data: child } = await s.supabase.from("children").select("*").eq("id", childId).eq("parent_id", s.userId).maybeSingle<Child>();
+  const { data: child } = await session.supabase.from("children").select("*").eq("id", childId).eq("parent_id", session.userId).maybeSingle<Child>();
   if (!child) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  const s = await withChildEntitlements(session, child.id);
+  if (!s.ent.offlineDownloads) return NextResponse.json({ error: "plan" }, { status: 403 });
 
   const [ctx, topics, { data: subjects }] = await Promise.all([
     learnerContext(s.supabase, child),

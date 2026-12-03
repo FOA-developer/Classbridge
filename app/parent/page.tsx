@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getChildren, requireParentUnlocked } from "@/lib/session";
 import { getProgress, relativeTime } from "@/lib/data/progress";
 import { SiteHeader } from "@/components/SiteHeader";
-import { PLANS } from "@/lib/curriculum/seed-data";
+import { currentPlan } from "@/lib/entitlements";
 import { lockParentAreaAction, markNotificationsReadAction } from "./actions";
 
 export const metadata: Metadata = { title: "Parent dashboard" };
@@ -20,7 +20,7 @@ export default async function ParentDashboard() {
   const levelName = new Map((levels ?? []).map((l) => [l.id, l.name as string]));
   const langName = new Map((langs ?? []).map((l) => [l.code, l.native_name as string]));
   const unread = (notifications ?? []).filter((n) => !n.read_at).length;
-  const plan = PLANS.find((p) => p.code === s.subscription?.plan_code);
+  const plan = currentPlan(s.subscription);
 
   return (
     <>
@@ -102,12 +102,12 @@ export default async function ParentDashboard() {
             <section className="card">
               <h2 className="text-lg font-extrabold">Subscription</h2>
               <p className="mt-1 text-sm">
-                <strong>{plan?.name}</strong>
-                {s.subscription && <> · until {new Date(s.subscription.current_period_end).toLocaleDateString()}</>}
+                <strong>{plan.name} plan</strong>
+                {s.tier === "premium" && s.subscription && <> · until {new Date(s.subscription.current_period_end).toLocaleDateString()}</>}
               </p>
-              <p className="text-xs text-muted">{children.length}/{plan?.max_children} child profiles used</p>
-              <Link href="/subscribe" className={`${s.tier === "basic" ? "btn-gold" : "btn-ghost"} mt-3 w-full px-4 py-2 text-sm`}>
-                {s.tier === "basic" ? "⭐ Upgrade to Premium" : "Manage plan"}
+              <p className="text-xs text-muted">{children.length}/{plan.max_children} child profile{plan.max_children > 1 ? "s" : ""} used</p>
+              <Link href="/subscribe" className={`${s.tier === "free" ? "btn-gold" : "btn-ghost"} mt-3 w-full px-4 py-2 text-sm`}>
+                {s.tier === "free" ? "⭐ Upgrade to Individual or Family" : "Manage plan"}
               </Link>
             </section>
           </aside>

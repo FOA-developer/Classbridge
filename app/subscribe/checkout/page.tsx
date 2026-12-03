@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
-import { requireParent } from "@/lib/session";
+import { requireSession } from "@/lib/session";
 import { PLANS, PLAN_PRICES } from "@/lib/curriculum/seed-data";
 import { formatPrice } from "@/lib/money";
+import { planAudienceLabel } from "@/lib/entitlements";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string; currency?: string }> }) {
-  await requireParent();
+  const s = await requireSession();
   const { plan: planCode = "", currency = "NGN" } = await searchParams;
   const plan = PLANS.find((p) => p.code === planCode);
   const amount = PLAN_PRICES[planCode]?.[currency];
-  if (!plan || amount === undefined) notFound();
+  if (!plan || amount === undefined || plan.tier !== "premium") notFound();
+  if (plan.audience !== s.account.role) redirect("/subscribe");
 
   return (
     <>
@@ -27,7 +29,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <div className="mt-4 flex items-center justify-between rounded-2xl bg-paper p-4">
             <div>
               <div className="font-extrabold">{plan.name}</div>
-              <div className="text-sm text-muted">{plan.kind === "family" ? `Up to ${plan.max_children} children` : "One learner"} · billed monthly</div>
+              <div className="text-sm text-muted">{planAudienceLabel(plan)} · billed monthly</div>
             </div>
             <div className="text-2xl font-black">{formatPrice(amount, currency)}</div>
           </div>

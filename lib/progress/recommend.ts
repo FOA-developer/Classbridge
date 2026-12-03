@@ -6,7 +6,7 @@ export type MasteryRow = { topic_id: string; status: MasteryStatus; updated_at?:
 /**
  * Deterministic, explainable recommendations.
  * - adaptive (Premium): needs-practice topics first, then topics in progress, then the next new topic.
- * - basic: simply the next not-yet-mastered topic in curriculum order.
+ * - free: simply the next not-yet-mastered topic in curriculum order.
  */
 export function recommendNext(
   topics: TopicForRec[],

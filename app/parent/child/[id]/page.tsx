@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireParentUnlocked, type Child } from "@/lib/session";
+import { requireParentUnlocked, withChildEntitlements, type Child } from "@/lib/session";
 import { getProgress, relativeTime } from "@/lib/data/progress";
 import { getTopicsForChild } from "@/lib/data/learning";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -20,9 +20,10 @@ export default async function ChildDetail({
 }) {
   const { id } = await params;
   const sp = await searchParams;
-  const s = await requireParentUnlocked();
-  const { data: child } = await s.supabase.from("children").select("*").eq("id", id).eq("parent_id", s.userId).maybeSingle<Child>();
+  const parent = await requireParentUnlocked();
+  const { data: child } = await parent.supabase.from("children").select("*").eq("id", id).eq("parent_id", parent.userId).maybeSingle<Child>();
   if (!child) notFound();
+  const s = await withChildEntitlements(parent, child.id);
   const t = translator("en");
 
   const [progressMap, topics, { data: subjects }, { data: memberships }, { data: reminder }, { data: level }, { data: lang }] = await Promise.all([
@@ -47,6 +48,7 @@ export default async function ChildDetail({
           <div>
             <h1 className="text-3xl font-black">{child.display_name}&apos;s learning</h1>
             <p className="text-muted">{level?.name} · learns in {lang?.native_name} · panda: {child.panda_name ?? "not named yet"} · last active {relativeTime(p.lastActive).toLowerCase()}</p>
+            {s.viaSchool && <p className="mt-1 text-sm font-bold text-green">🏫 Full Premium access through their school&apos;s School plan</p>}
           </div>
         </div>
         {sp.joined && <Banner tone="green">Linked to the class. The teacher can now see {child.display_name}&apos;s progress.</Banner>}

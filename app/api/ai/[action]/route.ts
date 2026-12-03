@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getActiveChild, getSession } from "@/lib/session";
+import { getActiveChild, getSession, withChildEntitlements } from "@/lib/session";
 import { learnerContext } from "@/lib/data/learning";
 import { aiQuota, consumeAI } from "@/lib/data/ai-quota";
 import { askAboutTopic, explainAgain, explainWrongAnswer, pandaSay, quizHint } from "@/lib/ai/services";
@@ -17,14 +17,15 @@ const Schemas = {
 
 type Action = keyof typeof Schemas;
 
-/** Child-facing AI help. Always for the active child profile; Basic plans have a daily limit. */
+/** Child-facing AI help. Always for the active child profile; the Free plan has a daily limit. */
 export async function POST(req: Request, { params }: { params: Promise<{ action: string }> }) {
   const { action } = await params;
   if (!(action in Schemas)) return NextResponse.json({ error: "unknown_action" }, { status: 404 });
-  const s = await getSession();
-  if (!s || s.account?.role !== "parent" || s.tier === "none") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const child = await getActiveChild(s);
+  const session = await getSession();
+  if (!session || session.account?.role !== "parent") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const child = await getActiveChild(session);
   if (!child) return NextResponse.json({ error: "no_child" }, { status: 400 });
+  const s = await withChildEntitlements(session, child.id);
 
   const parsed = Schemas[action as Action].safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });

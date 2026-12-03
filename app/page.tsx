@@ -94,7 +94,7 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 py-14 text-center">
           <h2 className="text-3xl font-black">Ready to start learning?</h2>
           <p className="mx-auto mt-2 max-w-xl text-muted">
-            Choose Basic or Premium for one child or the whole family. Full language support comes with every plan.
+            Start free, then upgrade to Individual, Family or School when you&apos;re ready. Full language support comes with every plan, including Free.
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link href="/pricing" className="btn-gold">See plans</Link>

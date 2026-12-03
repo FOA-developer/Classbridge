@@ -87,11 +87,21 @@ export async function requireTeacher() {
   return s;
 }
 
-/** Parent with an active subscription (learner + parent areas need one; teachers use ClassBridge free). */
-export async function requireSubscribedParent() {
-  const s = await requireParent();
-  if (s.tier === "none") redirect("/subscribe");
-  return s;
+/**
+ * Entitlements for one child: the family's own plan, upgraded to Premium when the child is in a class
+ * whose teacher/school has an active School plan.
+ */
+export const childEntitlements = cache(async (s: SessionContext, childId: string): Promise<{ tier: Tier; ent: Entitlements; viaSchool: boolean }> => {
+  if (s.tier === "premium") return { tier: s.tier, ent: s.ent, viaSchool: false };
+  const { data } = await s.supabase.rpc("child_has_school_plan", { p_child: childId });
+  if (data === true) return { tier: "premium", ent: entitlementsFor("premium"), viaSchool: true };
+  return { tier: s.tier, ent: s.ent, viaSchool: false };
+});
+
+/** Session with the entitlements of a specific child applied. */
+export async function withChildEntitlements<T extends SessionContext>(s: T, childId: string): Promise<T & { viaSchool: boolean }> {
+  const c = await childEntitlements(s, childId);
+  return { ...s, tier: c.tier, ent: c.ent, viaSchool: c.viaSchool };
 }
 
 export async function getChildren(s: SessionContext): Promise<Child[]> {
@@ -108,10 +118,10 @@ export async function getActiveChild(s: SessionContext): Promise<Child | null> {
 }
 
 export async function requireActiveChild() {
-  const s = await requireSubscribedParent();
-  const child = await getActiveChild(s);
+  const parent = await requireParent();
+  const child = await getActiveChild(parent);
   if (!child) redirect("/profiles");
-  return { s, child };
+  return { s: await withChildEntitlements(parent, child.id), child };
 }
 
 export async function isParentUnlocked(s: SessionContext): Promise<boolean> {
@@ -120,7 +130,7 @@ export async function isParentUnlocked(s: SessionContext): Promise<boolean> {
 
 /** Parent area is PIN-gated so a child on a shared device can't change account settings. */
 export async function requireParentUnlocked() {
-  const s = await requireSubscribedParent();
+  const s = await requireParent();
   if (!s.account.parent_pin_hash) redirect("/parent/pin?setup=1");
   if (!(await isParentUnlocked(s))) redirect("/parent/pin");
   return s;

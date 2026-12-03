@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { updateMastery, statusFor } from "@/lib/progress/mastery";
 import { recommendNext } from "@/lib/progress/recommend";
-import { entitlementsFor, isTopicLocked, subscriptionTier } from "@/lib/entitlements";
+import { currentPlan, entitlementsFor, isTopicLocked, subscriptionTier } from "@/lib/entitlements";
 import { generateJoinCode, isWellFormedJoinCode, normalizeJoinCode } from "@/lib/join-code";
 import { formatPrice, currencyForCountry } from "@/lib/money";
 import { validateLesson } from "@/lib/lesson";
@@ -42,31 +42,44 @@ describe("recommendations", () => {
     expect(r.map((x) => x.topicId)).not.toContain("a");
     expect(r.map((x) => x.topicId)).not.toContain("d");
   });
-  it("basic follows curriculum order", () => {
+  it("non-adaptive (Free) follows curriculum order", () => {
     const r = recommendNext(topics, [{ topic_id: "c", status: "needs_practice" }], false);
     expect(r.map((x) => x.topicId)).toEqual(["a", "b", "c"]);
   });
 });
 
 describe("entitlements", () => {
-  it("multilingual support is on every plan", () => {
-    for (const tier of ["basic", "premium", "none"] as const) expect(entitlementsFor(tier).allLanguages).toBe(true);
+  it("multilingual support is on every plan, including Free", () => {
+    for (const tier of ["free", "premium"] as const) expect(entitlementsFor(tier).allLanguages).toBe(true);
   });
-  it("basic locks topics beyond the free allowance, never teacher topics", () => {
-    const basic = entitlementsFor("basic");
-    expect(isTopicLocked(basic, 0)).toBe(false);
-    expect(isTopicLocked(basic, 1)).toBe(false);
-    expect(isTopicLocked(basic, 2)).toBe(true);
-    expect(isTopicLocked(basic, 5, "teacher")).toBe(false);
+  it("free locks topics beyond the free allowance, never teacher topics", () => {
+    const free = entitlementsFor("free");
+    expect(isTopicLocked(free, 0)).toBe(false);
+    expect(isTopicLocked(free, 1)).toBe(false);
+    expect(isTopicLocked(free, 2)).toBe(true);
+    expect(isTopicLocked(free, 5, "teacher")).toBe(false);
     expect(isTopicLocked(entitlementsFor("premium"), 99)).toBe(false);
+    expect(free.aiDailyLimit).toBe(3);
+    expect(free.offlineDownloads).toBe(true);
   });
-  it("tier from subscription respects expiry", () => {
+  it("tier from subscription respects expiry; no subscription means Free", () => {
     const future = new Date(Date.now() + 86400000).toISOString();
     const past = new Date(Date.now() - 86400000).toISOString();
-    expect(subscriptionTier({ status: "active", current_period_end: future, plan_code: "premium_family" })).toBe("premium");
-    expect(subscriptionTier({ status: "active", current_period_end: future, plan_code: "basic_individual" })).toBe("basic");
-    expect(subscriptionTier({ status: "active", current_period_end: past, plan_code: "premium_family" })).toBe("none");
-    expect(subscriptionTier(null)).toBe("none");
+    for (const code of ["individual", "family", "school"]) {
+      expect(subscriptionTier({ status: "active", current_period_end: future, plan_code: code })).toBe("premium");
+    }
+    expect(subscriptionTier({ status: "active", current_period_end: past, plan_code: "family" })).toBe("free");
+    expect(subscriptionTier({ status: "cancelled", current_period_end: future, plan_code: "family" })).toBe("free");
+    expect(subscriptionTier(null)).toBe("free");
+  });
+  it("current plan falls back to Free", () => {
+    const past = new Date(Date.now() - 86400000).toISOString();
+    expect(currentPlan(null).code).toBe("free");
+    expect(currentPlan({ status: "active", current_period_end: past, plan_code: "family" }).code).toBe("free");
+  });
+  it("plan lineup is Free, Individual, Family, School (no Basic)", () => {
+    expect(PLANS.map((p) => p.code)).toEqual(["free", "individual", "family", "school"]);
+    expect(PLANS.find((p) => p.code === "school")?.audience).toBe("teacher");
   });
 });
 

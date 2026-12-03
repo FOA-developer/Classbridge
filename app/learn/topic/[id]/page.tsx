@@ -23,7 +23,7 @@ export default async function TopicPage({ params }: { params: Promise<{ id: stri
   if (topic.locked) {
     return (
       <div className="mx-auto max-w-lg py-8 text-center">
-        <PandaBuddy name={child.panda_name} mood="encourage" message={`🔒 ${topic.title} — ${t("locked")}. Ask a grown-up about upgrading to Premium.`} />
+        <PandaBuddy name={child.panda_name} mood="encourage" message={`🔒 ${topic.title} — ${t("locked")}. Ask a grown-up about upgrading your plan.`} />
         <Link href={back} className="btn-ghost mt-6">{t("backToTopics")}</Link>
       </div>
     );

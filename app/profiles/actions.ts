@@ -3,8 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { CHILD_COOKIE, isParentUnlocked, requireSubscribedParent } from "@/lib/session";
-import { PLANS } from "@/lib/curriculum/seed-data";
+import { CHILD_COOKIE, isParentUnlocked, requireParent } from "@/lib/session";
+import { currentPlan } from "@/lib/entitlements";
 
 export type ChildFormState = { error?: string } | undefined;
 
@@ -18,7 +18,7 @@ const ChildSchema = z.object({
 });
 
 export async function createChildAction(_: ChildFormState, form: FormData): Promise<ChildFormState> {
-  const s = await requireSubscribedParent();
+  const s = await requireParent();
   const parsed = ChildSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
 
@@ -26,9 +26,9 @@ export async function createChildAction(_: ChildFormState, form: FormData): Prom
   if ((count ?? 0) > 0 && s.account.parent_pin_hash && !(await isParentUnlocked(s))) {
     redirect("/parent/pin?next=/profiles/new");
   }
-  const plan = PLANS.find((p) => p.code === s.subscription?.plan_code);
-  if (plan && (count ?? 0) >= plan.max_children) {
-    return { error: `Your ${plan.name} plan allows ${plan.max_children} profile${plan.max_children > 1 ? "s" : ""}. Upgrade to a Family plan to add more.` };
+  const plan = currentPlan(s.subscription);
+  if ((count ?? 0) >= plan.max_children) {
+    return { error: `Your ${plan.name} plan allows ${plan.max_children} profile${plan.max_children > 1 ? "s" : ""}. Upgrade to the Family plan to add more.` };
   }
 
   const { data: level } = await s.supabase.from("levels").select("country_code").eq("id", parsed.data.level_id).maybeSingle();
@@ -54,7 +54,7 @@ export async function createChildAction(_: ChildFormState, form: FormData): Prom
 }
 
 export async function selectChildAction(form: FormData) {
-  const s = await requireSubscribedParent();
+  const s = await requireParent();
   const id = String(form.get("child_id"));
   const { data } = await s.supabase.from("children").select("id").eq("id", id).eq("parent_id", s.userId).maybeSingle();
   if (!data) redirect("/profiles");

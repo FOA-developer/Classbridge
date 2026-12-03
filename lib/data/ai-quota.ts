@@ -3,7 +3,7 @@ import type { SessionContext } from "@/lib/session";
 import { createServiceClient } from "@/lib/supabase/server";
 import { hasServiceRole } from "@/lib/env";
 
-/** Basic plan: limited AI help per day (per family account). Premium: unlimited. */
+/** Free plan: limited AI help per day (per family account). Premium (Individual, Family, School): unlimited. */
 export async function aiQuota(s: SessionContext): Promise<{ allowed: boolean; remaining: number | null }> {
   const limit = s.ent.aiDailyLimit;
   if (limit === null) return { allowed: true, remaining: null };

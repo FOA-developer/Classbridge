@@ -59,9 +59,9 @@ export function LessonPlayer(p: Props) {
       if (!res.ok) {
         const msg =
           data.error === "limit"
-            ? "You've used today's AI help. It comes back tomorrow, or ask a grown-up about Premium."
+            ? "You've used today's AI help. It comes back tomorrow, or ask a grown-up about upgrading."
             : data.error === "premium"
-              ? "Asking questions is a Premium feature."
+              ? "Asking questions is part of the Individual, Family and School plans."
               : data.error === "input"
                 ? "Please ask a short question about this lesson, without personal details."
                 : t("aiOffline");

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireSubscribedParent } from "@/lib/session";
+import { requireParent } from "@/lib/session";
 import { Logo } from "@/components/Logo";
 import { PinForm } from "./PinForm";
 
 export const metadata: Metadata = { title: "Parent area" };
 
 export default async function PinPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const s = await requireSubscribedParent();
+  const s = await requireParent();
   const { next } = await searchParams;
   const setup = !s.account.parent_pin_hash;
   return (

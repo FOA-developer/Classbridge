@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { CHILD_COOKIE, UNLOCK_COOKIE, requireParentUnlocked, requireSubscribedParent } from "@/lib/session";
+import { CHILD_COOKIE, UNLOCK_COOKIE, requireParentUnlocked, requireParent } from "@/lib/session";
 import { hashPin, isValidPin, signUnlock, verifyPin } from "@/lib/pin";
 import { normalizeJoinCode } from "@/lib/join-code";
 
@@ -16,7 +16,7 @@ function safeNext(next: FormDataEntryValue | null) {
 }
 
 export async function pinAction(_: PinState, form: FormData): Promise<PinState> {
-  const s = await requireSubscribedParent();
+  const s = await requireParent();
   const pin = String(form.get("pin") ?? "");
   const next = safeNext(form.get("next"));
   if (!isValidPin(pin)) return { error: "Enter 4 digits." };

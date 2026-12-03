@@ -39,11 +39,12 @@ function CountrySelect() {
   );
 }
 
-export function SignUpForm({ initialRole }: { initialRole: "parent" | "teacher" }) {
+export function SignUpForm({ initialRole, plan }: { initialRole: "parent" | "teacher"; plan?: string }) {
   const [state, action, pending] = useActionState(signUpAction, undefined);
   const [role, setRole] = useState(initialRole);
   return (
     <form action={action} className="space-y-4">
+      {plan && <input type="hidden" name="plan" value={plan} />}
       <RolePicker role={role} setRole={setRole} />
       <div>
         <label className="label" htmlFor="name">{role === "parent" ? "Your name (parent or guardian)" : "Your name"}</label>

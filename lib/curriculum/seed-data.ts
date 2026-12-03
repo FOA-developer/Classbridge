@@ -94,7 +94,7 @@ type TopicDef = { title: string; objectives: string[]; sample_key?: string };
 
 const t = (title: string, objectives: string[], sample_key?: string): TopicDef => ({ title, objectives, sample_key });
 
-/** Topic bank by grade band. Index 0–1 are in the Basic plan; the rest are Premium. */
+/** Topic bank by grade band. Index 0–1 are on the Free plan; the rest are Premium. */
 export const TOPIC_BANK: Record<"math" | "english", Record<number, TopicDef[]>> = {
   math: {
     1: [t("Counting 1 to 20", ["Count objects up to 20", "Read and write numbers to 20"]),
@@ -176,17 +176,26 @@ export const TOPIC_BANK: Record<"math" | "english", Record<number, TopicDef[]>> 
 
 export const FREE_TOPICS_PER_SUBJECT = 2;
 
+/**
+ * Plans. Free is the default for every family (no payment, no subscription row).
+ * Individual and Family are paid Premium plans for parents; School is a paid plan for teachers/schools
+ * that gives every learner linked to their classes full Premium access.
+ * `max_children` = child profiles for parent plans, and linked learners for School.
+ */
 export const PLANS = [
-  { code: "basic_individual", name: "Basic Individual", tier: "basic", kind: "individual", max_children: 1 },
-  { code: "basic_family", name: "Basic Family", tier: "basic", kind: "family", max_children: 4 },
-  { code: "premium_individual", name: "Premium Individual", tier: "premium", kind: "individual", max_children: 1 },
-  { code: "premium_family", name: "Premium Family", tier: "premium", kind: "family", max_children: 4 },
+  { code: "free", name: "Free", tier: "free", kind: "individual", audience: "parent", max_children: 1 },
+  { code: "individual", name: "Individual", tier: "premium", kind: "individual", audience: "parent", max_children: 1 },
+  { code: "family", name: "Family", tier: "premium", kind: "family", audience: "parent", max_children: 4 },
+  { code: "school", name: "School", tier: "premium", kind: "school", audience: "teacher", max_children: 200 },
 ] as const;
 
-/** PRD §4.3 — monthly prices. Non-NGN figures are approximate and must be refreshed before launch. */
+export type PlanDef = (typeof PLANS)[number];
+export const FREE_PLAN: PlanDef = PLANS[0];
+
+/** Monthly prices. Individual/Family from PRD §4.3; School is a placeholder pending the PM's pricing. Non-NGN figures are approximate. */
 export const PLAN_PRICES: Record<string, Record<string, number>> = {
-  basic_individual: { NGN: 900, USD: 0.6, TZS: 1500, RWF: 870, SZL: 11 },
-  basic_family: { NGN: 1500, USD: 1.0, TZS: 2500, RWF: 1450, SZL: 18 },
-  premium_individual: { NGN: 1200, USD: 0.8, TZS: 2000, RWF: 1160, SZL: 14 },
-  premium_family: { NGN: 2500, USD: 1.67, TZS: 4200, RWF: 2420, SZL: 30 },
+  free: { NGN: 0, USD: 0, TZS: 0, RWF: 0, SZL: 0 },
+  individual: { NGN: 1200, USD: 0.8, TZS: 2000, RWF: 1160, SZL: 14 },
+  family: { NGN: 2500, USD: 1.67, TZS: 4200, RWF: 2420, SZL: 30 },
+  school: { NGN: 20000, USD: 13.3, TZS: 33600, RWF: 19400, SZL: 240 },
 };

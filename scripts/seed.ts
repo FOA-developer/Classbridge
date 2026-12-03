@@ -49,7 +49,7 @@ async function seedReference() {
     levels.map((l, i) => ({ id: l.id, country_code: country, name: l.name, stage: l.stage, sort: i })),
   );
   await must("levels", db.from("levels").upsert(levelRows));
-  await must("plans", db.from("plans").upsert(PLANS.map((p) => ({ ...p }))));
+  await must("plans", db.from("plans").upsert(PLANS.map(({ code, name, tier, kind, max_children }) => ({ code, name, tier, kind, max_children }))));
   await must(
     "plan_prices",
     db.from("plan_prices").upsert(
@@ -120,7 +120,7 @@ async function seedDemo() {
   await must(
     "subscription",
     db.from("subscriptions").upsert(
-      { account_id: parentId, plan_code: "premium_family", status: "active", currency: "NGN", amount: 2500, current_period_end: end, provider: "simulated", provider_ref: "demo" },
+      { account_id: parentId, plan_code: "family", status: "active", currency: "NGN", amount: 2500, current_period_end: end, provider: "simulated", provider_ref: "demo" },
       { onConflict: "account_id" },
     ),
   );

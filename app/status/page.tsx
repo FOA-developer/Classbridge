@@ -26,9 +26,9 @@ export default function StatusPage() {
   const rows: { area: string; feature: string; status: Status; note: string }[] = [
     { area: "Access", feature: "Landing page and navigation (FR01)", status: "functional", note: "" },
     { area: "Access", feature: "Parent and teacher sign-up / sign-in (FR02)", status: dbOr("functional"), note: "Supabase Auth, email + password" },
-    { area: "Subscriptions", feature: "Plan display and comparison: Basic / Premium, Individual / Family (FR04, FR05)", status: "functional", note: "Prices in NGN, USD, TZS, RWF, SZL" },
+    { area: "Subscriptions", feature: "Plan display and comparison: Free / Individual / Family / School (FR04, FR05)", status: "functional", note: "Prices in NGN, USD, TZS, RWF, SZL" },
     { area: "Subscriptions", feature: "Payment (FR06)", status: "simulated", note: "Simulated checkout. No money moves. A real gateway plugs into lib/payments/provider.ts" },
-    { area: "Subscriptions", feature: "Basic vs Premium permissions (FR09, FR10)", status: dbOr("functional"), note: "lib/entitlements.ts, enforced on the server" },
+    { area: "Subscriptions", feature: "Free vs Premium permissions, School plan unlocks Premium for linked learners (FR09, FR10)", status: dbOr("functional"), note: "lib/entitlements.ts, enforced on the server" },
     { area: "Subscriptions", feature: "Upgrade and renew (FR16)", status: dbOr("functional"), note: "Renewal is simulated; no automatic billing" },
     { area: "Family", feature: "Family account with separate child profiles (FR03)", status: dbOr("functional"), note: "Row-level security keeps each child's data separate" },
     { area: "Family", feature: "Parent PIN for the parent area", status: dbOr("functional"), note: "" },

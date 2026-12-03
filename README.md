@@ -10,7 +10,7 @@ Stack: **Next.js 15** (App Router, TypeScript, Tailwind v4) · **Supabase** (Pos
 
 1. **Install:** `npm install`
 2. **Create a Supabase project** at supabase.com, then:
-   - In the **SQL Editor**, paste and run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql).
+   - In the **SQL Editor**, paste and run each migration in order: [`0001_init.sql`](supabase/migrations/0001_init.sql), [`0002_grants.sql`](supabase/migrations/0002_grants.sql), [`0003_plans_free_school.sql`](supabase/migrations/0003_plans_free_school.sql). Paste the file's *contents*, not its path.
    - Under **Authentication → Sign In / Providers → Email**, turn **off** “Confirm email” for the demo. Otherwise new users must confirm by email before signing in.
 3. **Environment:** copy `.env.example` to `.env.local` and fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API)
@@ -25,15 +25,15 @@ Stack: **Next.js 15** (App Router, TypeScript, Tailwind v4) · **Supabase** (Pos
 
 | Role | Email | Password | Extra |
 |---|---|---|---|
-| Parent (Premium Family) | `parent@classbridge.demo` | `ClassBridge2026!` | Parent PIN **1234**; children **Ada** (English) and **Musa** (Hausa), Primary 4 |
+| Parent (Family plan) | `parent@classbridge.demo` | `ClassBridge2026!` | Parent PIN **1234**; children **Ada** (English) and **Musa** (Hausa), Primary 4 |
 | Teacher | `teacher@classbridge.demo` | `ClassBridge2026!` | Class “Primary 4 Mathematics”, join code **P4MATH** |
 
 ---
 
 ## Demo script (PRD §12.1)
 
-1. **Landing page** `/` → **Pricing** `/pricing`. Show Basic vs Premium, Individual vs Family, and switch currency (₦ / US$ / TZS / RWF / E).
-2. **Sign up** as a new parent → choose a plan → **simulated checkout** (clearly labelled) → add a child profile (country, class, learning language, consent).
+1. **Landing page** `/` → **Pricing** `/pricing`. Show Free, Individual, Family and School, and switch currency (₦ / US$ / TZS / RWF / E).
+2. **Sign up** as a new parent → you start on **Free** → add a child profile (country, class, learning language, consent). Upgrade from the parent area → **simulated checkout** (clearly labelled).
    *Or* sign in as the demo parent.
 3. **Who's learning?** Pick **Musa** (Hausa). The learner home is in Hausa, and the panda greets him by name.
 4. Open **Mathematics → Fractions**. Read the lesson (try **Explain again**), take the 5-question practice with instant feedback, and finish.
@@ -66,7 +66,7 @@ lib/
   data/        learning, progress, teacher, sync recording, AI quota
   offline/     IndexedDB store, downloads, outbox sync
   i18n/        UI strings for en / ha / yo / ig / ss
-  entitlements.ts  Basic vs Premium features (single source of truth)
+  entitlements.ts  Free vs Premium features (single source of truth)
   payments/    PaymentProvider interface (simulated now)
 supabase/migrations/   schema + row-level security
 scripts/seed.ts        reference data, curricula, sample lessons, demo data
@@ -76,10 +76,11 @@ tests/unit/            Vitest
 ## Key decisions
 
 - **Languages are data.** The MVP has English, Hausa, Yorùbá, Igbo and siSwati. To add a language, add a row in `lib/curriculum/seed-data.ts` (or the `languages` table) and a dictionary in `lib/i18n/messages.ts`. No other code changes are needed. All 25 PRD languages are already listed as `planned`.
-- **Full multilingual support on every plan.** Basic and Premium differ in content depth, AI help and reports, not languages.
+- **Plans:** **Free** (default, 1 child, first 2 topics per subject, 3 AI helps a day), and paid **Individual** (1 child), **Family** (up to 4 children) and **School** (bought by a teacher; every learner linked to their classes gets Premium). Defined in `lib/curriculum/seed-data.ts`; features in `lib/entitlements.ts`.
+- **Full multilingual support on every plan, including Free.** Plans differ in content depth, AI help and reports, not languages.
 - **All 5 country curricula are in the MVP.** Learners can switch country. Seed topic outlines are labelled “draft, pending educator review”.
 - **Child privacy:** only adults have logins. Children are profiles under the parent account, row-level security keeps each child's records separate, the parent area is PIN-gated, and we collect a minimal profile (display name, class, language).
-- **AI safety:** a shared child-safe system prompt, input checks (no personal info or links), output checks, AI content is labelled, and the panda's free-text questions are Premium-only and topic-scoped. Without an AI key, everything falls back to the pre-written content.
+- **AI safety:** a shared child-safe system prompt, input checks (no personal info or links), output checks, AI content is labelled, and the panda's free-text questions are on paid plans only and topic-scoped. Without an AI key, everything falls back to the pre-written content.
 - **AI model:** defaults to `claude-opus-5-5`, with server-side refusal fallback enabled. Override with `CLASSBRIDGE_AI_MODEL` / `CLASSBRIDGE_AI_FAST_MODEL`.
 
 ## Scripts

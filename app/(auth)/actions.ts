@@ -6,6 +6,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { CHILD_COOKIE, UNLOCK_COOKIE } from "@/lib/session";
 import { hasSupabase } from "@/lib/env";
+import { PLANS } from "@/lib/curriculum/seed-data";
+import { currencyForCountry } from "@/lib/money";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -15,13 +17,14 @@ const SignUpSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
   role: z.enum(["parent", "teacher"]),
   country: z.enum(["NG", "TZ", "RW", "SZ", "SO"]),
+  plan: z.string().max(20).optional(),
 });
 
 export async function signUpAction(_: FormState, form: FormData): Promise<FormState> {
   if (!hasSupabase) return { error: "Supabase is not configured yet." };
   const parsed = SignUpSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form" };
-  const { name, email, password, role, country } = parsed.data;
+  const { name, email, password, role, country, plan } = parsed.data;
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -37,7 +40,10 @@ export async function signUpAction(_: FormState, form: FormData): Promise<FormSt
     .from("accounts")
     .upsert({ id: data.user!.id, role, display_name: name, country_code: country, ui_language: "en" });
   if (accErr) return { error: accErr.message };
-  redirect(role === "parent" ? "/subscribe" : "/teacher");
+  // Everyone starts on Free. If they picked a paid plan on the pricing page, take them to its checkout.
+  const paid = PLANS.find((p) => p.code === plan && p.tier === "premium" && p.audience === role);
+  if (paid) redirect(`/subscribe/checkout?plan=${paid.code}&currency=${currencyForCountry(country)}`);
+  redirect(role === "parent" ? "/profiles" : "/teacher");
 }
 
 export async function signInAction(_: FormState, form: FormData): Promise<FormState> {
@@ -67,7 +73,7 @@ export async function completeOnboardingAction(_: FormState, form: FormData): Pr
   const country = String(form.get("country") ?? "NG");
   const { error } = await supabase.from("accounts").upsert({ id: user.id, role, display_name: name.slice(0, 60), country_code: country, ui_language: "en" });
   if (error) return { error: error.message };
-  redirect(role === "parent" ? "/subscribe" : "/teacher");
+  redirect(role === "parent" ? "/profiles" : "/teacher");
 }
 
 export async function signOutAction() {

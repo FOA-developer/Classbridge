@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getChildren, requireSubscribedParent } from "@/lib/session";
+import { getChildren, requireParent } from "@/lib/session";
 import { selectChildAction } from "./actions";
 import { Logo } from "@/components/Logo";
 import { PandaFace } from "@/components/panda/Panda";
 import { ReminderBanner } from "@/components/ReminderBanner";
 import { CacheProfilesForOffline } from "@/components/CacheProfilesForOffline";
-import { PLANS } from "@/lib/curriculum/seed-data";
+import { currentPlan } from "@/lib/entitlements";
 
 export const metadata: Metadata = { title: "Who's learning?" };
 
 const AVATAR_BG = ["bg-maroon-soft", "bg-green-soft", "bg-gold-soft", "bg-brown-soft"];
 
 export default async function ProfilesPage() {
-  const s = await requireSubscribedParent();
+  const s = await requireParent();
   const children = await getChildren(s);
   if (children.length === 0) redirect("/profiles/new");
 
@@ -23,8 +23,7 @@ export default async function ProfilesPage() {
     s.supabase.from("levels").select("id, name").in("id", children.map((c) => c.level_id)),
   ]);
   const levelName = new Map((levels ?? []).map((l) => [l.id, l.name as string]));
-  const plan = PLANS.find((p) => p.code === s.subscription?.plan_code);
-  const canAdd = !plan || children.length < plan.max_children;
+  const canAdd = children.length < currentPlan(s.subscription).max_children;
 
   return (
     <main className="min-h-dvh bg-gradient-to-b from-green-soft to-paper px-4 py-8">
