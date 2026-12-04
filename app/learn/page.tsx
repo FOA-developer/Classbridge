@@ -3,13 +3,20 @@ import { requireActiveChild } from "@/lib/session";
 import { getTopicsForChild, learnerContext, type TopicView } from "@/lib/data/learning";
 import { recommendNext } from "@/lib/progress/recommend";
 import { translator, type MessageKey } from "@/lib/i18n/messages";
-import { PandaBuddy, PandaFace } from "@/components/panda/Panda";
+import { PandaBuddy } from "@/components/panda/Panda";
+import { PandaSitStand } from "@/components/panda/PandaSitStand";
 import { namePandaAction } from "./actions";
 import { StatusChip } from "@/components/StatusChip";
 import { DownloadButton } from "@/components/DownloadButton";
 import { ReminderBanner } from "@/components/ReminderBanner";
 import { TONE, subjectTone } from "@/lib/ui/tone";
-import { ArrowRight, Books, ChalkboardTeacher, Confetti, Lightning, Star, WifiSlash } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { Books } from "@phosphor-icons/react/dist/ssr/Books";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
+import { Confetti } from "@phosphor-icons/react/dist/ssr/Confetti";
+import { Lightning } from "@phosphor-icons/react/dist/ssr/Lightning";
+import { Star } from "@phosphor-icons/react/dist/ssr/Star";
+import { WifiSlash } from "@phosphor-icons/react/dist/ssr/WifiSlash";
 
 export default async function LearnerHome() {
   const { s, child } = await requireActiveChild();
@@ -19,7 +26,7 @@ export default async function LearnerHome() {
   if (!child.panda_name) {
     return (
       <div className="animate-rise mx-auto max-w-lg py-10 text-center">
-        <div className="flex justify-center"><PandaFace mood="happy" size={160} /></div>
+        <PandaSitStand size={230} />
         <h1 className="mt-6 text-[2rem] font-black">{t("namePanda")}</h1>
         <p className="mt-2 text-lg text-muted">{t("namePandaPrompt")}</p>
         <form action={namePandaAction} className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -55,7 +62,7 @@ export default async function LearnerHome() {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 space-y-10">
-        <PandaBuddy name={child.panda_name} mood="happy" ttsLang={ctx.ttsLang} message={t("pandaGreeting", { name: child.display_name, panda: child.panda_name })} />
+        <PandaBuddy full size={150} name={child.panda_name} mood="happy" ttsLang={ctx.ttsLang} message={t("pandaGreeting", { name: child.display_name, panda: child.panda_name })} />
         <ReminderBanner reminders={(reminders ?? []).map((r) => ({ ...r, name: child.display_name }))} />
 
         <section aria-labelledby="today">

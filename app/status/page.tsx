@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { XCircle } from "@phosphor-icons/react/dist/ssr/XCircle";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { hasAI, hasServiceRole, hasSupabase } from "@/lib/env";

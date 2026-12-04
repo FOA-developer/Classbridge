@@ -1,4 +1,4 @@
-import { UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { UsersThree } from "@phosphor-icons/react/dist/ssr/UsersThree";
 import { requireActiveChild } from "@/lib/session";
 import { translator } from "@/lib/i18n/messages";
 import { switchProfileAction } from "@/app/profiles/actions";

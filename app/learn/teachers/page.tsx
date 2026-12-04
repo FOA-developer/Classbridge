@@ -1,4 +1,8 @@
-import { ArrowLeft, Books, Buildings, ChalkboardTeacher, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { Books } from "@phosphor-icons/react/dist/ssr/Books";
+import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import Link from "next/link";
 import { requireActiveChild } from "@/lib/session";
 import { getRefData } from "@/lib/data/learning";

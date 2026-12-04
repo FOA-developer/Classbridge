@@ -1,4 +1,4 @@
-import { Flask } from "@phosphor-icons/react/dist/ssr";
+import { Flask } from "@phosphor-icons/react/dist/ssr/Flask";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";

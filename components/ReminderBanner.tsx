@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alarm } from "@phosphor-icons/react";
+import { Alarm } from "@phosphor-icons/react/dist/csr/Alarm";
 
 type Reminder = { child_id: string; name: string; days: number[]; time: string };
 

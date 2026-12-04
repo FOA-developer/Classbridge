@@ -1,4 +1,9 @@
-import { ArrowLeft, Check, GlobeHemisphereEast, Paperclip, PencilSimple, PushPin } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/ssr/GlobeHemisphereEast";
+import { Paperclip } from "@phosphor-icons/react/dist/ssr/Paperclip";
+import { PencilSimple } from "@phosphor-icons/react/dist/ssr/PencilSimple";
+import { PushPin } from "@phosphor-icons/react/dist/ssr/PushPin";
 import type { Metadata } from "next";
 import { FileIcon } from "@/components/FileIcon";
 import Link from "next/link";

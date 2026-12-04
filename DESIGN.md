@@ -22,12 +22,12 @@ ClassBridge is a multilingual learning platform for African primary and secondar
 | `green` (+ `-ink`, `-soft`) | #2e7d32 | ink #86cc89 | Success, progress, secondary CTA |
 | `gold` (+ `-ink`, `-soft`, `on-gold`) | #c9a227 | ink #e4c662 | Highlights, premium. **Text on gold is always `on-gold` (ink)** |
 | `brown` (+ `-ink`, `-soft`) | #6b4226 | ink #dfb994 | Teacher content, warmth |
-| `paper` / `card` / `raised` | #fbf7f2 / #fff / #f4ece4 | #15110f / #1e1916 / #28211d | Page / card / inset surfaces |
+| `paper` / `card` / `raised` | #ffffff / #ffffff / #f7f2ed | #15110f / #1e1916 / #28211d | Page / card / inset surfaces |
 | `ink` / `muted` / `line` / `line-strong` | #1b1b1b / #5b5551 / #e7dfd8 / #d6cbc1 | #f5efe9 / #b5aaa2 / #362d27 / #4a3f37 | Text, borders |
 
 Contrast: white on maroon 10.2:1, on brown 8.6:1, on green 5.1:1; ink on gold 7.1:1. White on gold fails (2.4:1). In dark mode brand-coloured text uses the `-ink` tints.
 
-**Theme:** follows the device setting (`prefers-color-scheme`); `data-theme="light"` on `<html>` forces light.
+**Theme:** always light, with a **white page** (`paper` = #ffffff). A dark token set exists but is opt-in only (`data-theme="dark"` on `<html>`) and is not used.
 
 ## Type
 Nunito (rounded, supports Yorùbá/Igbo accented letters). Sizes: 12 / 14 / 16 / 20 / 28 / 40 / 56. Weights 600 body, 800 labels, 900 headings. Buttons and the `eyebrow` label use small caps with letter spacing 0.06–0.14em.
@@ -57,6 +57,12 @@ Nunito (rounded, supports Yorùbá/Igbo accented letters). Sizes: 12 / 14 / 16 /
 - 2026-12-04: Reduced motion keeps opacity fades and removes movement. Why: fades help comprehension (emil-design-eng).
 - 2026-12-04: Eyebrow labels appear only where they carry information (lesson step, admin section, plan). Feature tiles use an inline coloured icon instead of a tinted square. Why: these are generated-look tells (unslopovich).
 - 2026-12-04: Added a skip link, scroll padding for the sticky header and bottom tabs, ellipsis placeholders, a confirmation step for deleting a curriculum, and branded error and not-found pages. Why: web-design-guidelines audit.
+
+- 2026-12-04: **Light only, white background** (reverses the earlier follow-the-device decision). Why: it is a children's product and should feel bright and light. (User request.)
+- 2026-12-04: The landing page leads with **access to education** (the main aim): the hero says so, and a maroon section lists the barriers ClassBridge removes (cost, language, data, devices, curriculum). Every claim must stay true to the product. (User request.)
+
+- 2026-12-04: Panda art is a **real giant panda** (black ears, eye patches, legs and shoulder band; white face and body; holds bamboo) with **3D clay shading**: radial-gradient fur lit from the top-left, soft cast and ground shadows, glossy highlights (`components/panda/shading.tsx`, shared by HeroPanda, PandaLoader and PandaFace). Why: the user wanted a realistic panda that feels 3D, without a heavy 3D engine on low-end phones.
+- 2026-12-04: Loading states use the panda (sitting and eating bamboo, jumping and flipping). Pages use `loading.tsx`; slow server actions show `ActionPendingOverlay` after 500ms.
 
 ## Open questions
 - The logo is still a placeholder until the graphics designer delivers the final mark.

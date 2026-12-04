@@ -8,7 +8,10 @@ import { PandaFace } from "@/components/panda/Panda";
 import { ReminderBanner } from "@/components/ReminderBanner";
 import { CacheProfilesForOffline } from "@/components/CacheProfilesForOffline";
 import { currentPlan } from "@/lib/entitlements";
-import { LockSimple, Plus, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { LockSimple } from "@phosphor-icons/react/dist/ssr/LockSimple";
+import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
+import { ShieldCheck } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+
 
 export const metadata: Metadata = { title: "Who's learning?" };
 

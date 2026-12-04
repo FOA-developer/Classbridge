@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X } from "@phosphor-icons/react";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 
 /** Close (back to home) on the left; the "other" auth action on the right. */
 export function AuthTopBar() {

@@ -1,4 +1,4 @@
-import { SignOut } from "@phosphor-icons/react/dist/ssr";
+import { SignOut } from "@phosphor-icons/react/dist/ssr/SignOut";
 import { signOutAction } from "@/app/(auth)/actions";
 
 /** Sidebar footer for adult areas: who's signed in + sign out. */

@@ -1,6 +1,8 @@
 "use client";
 
-import { ClipboardText, Sparkle, X } from "@phosphor-icons/react";
+import { ClipboardText } from "@phosphor-icons/react/dist/csr/ClipboardText";
+import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { parseCurriculumAction, saveTopicsAction } from "../actions";
 import type { ParsedTopic } from "@/lib/ai/services";

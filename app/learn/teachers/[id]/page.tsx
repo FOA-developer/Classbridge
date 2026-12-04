@@ -1,4 +1,7 @@
-import { ArrowLeft, Books, Buildings, ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { Books } from "@phosphor-icons/react/dist/ssr/Books";
+import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireActiveChild } from "@/lib/session";

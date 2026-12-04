@@ -2,7 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { CaretDown, Translate } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { Translate } from "@phosphor-icons/react/dist/csr/Translate";
 import { quickLanguageAction } from "./actions";
 
 export function LanguageQuickSwitch({ current, languages, label }: { current: string; languages: { code: string; native_name: string; status: string }[]; label: string }) {

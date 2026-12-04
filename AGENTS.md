@@ -34,6 +34,7 @@ Sources of truth, in order of precedence:
   - **Parent**: child profiles, progress and each child's curricula.
 - **Teacher content is public:** everything a teacher publishes (curricula, topics, written lessons, files) is visible to **every** signed-in user **immediately**. The admin moderates afterwards by hiding (`hidden` flag); there is no pre-approval.
 - **"From your school":** if a child is in a class whose teacher has the School plan, the learner's Curricula page points them to that teacher's public page (teacher directory at `/learn/teachers`).
+- **Design:** the app is always light with a white background (children's product). The landing page leads with the main aim: making education accessible.
 - **Child privacy:** only adults have logins. Collect minimal child data (display name, class, language), require parental consent, PIN-gate the parent area, and use RLS on every table.
 
 ## Where learning material comes from
@@ -67,7 +68,7 @@ tests/unit/          Vitest
 ```
 
 ## Conventions
-- **UI/design:** read `DESIGN.md` first. It's the design system: colour tokens in `app/globals.css` (light and dark), Phosphor icons, 3D `data-press` tiles and `AppShell`. Don't hard-code colours in pages or use emoji in interface chrome.
+- **UI/design:** read `DESIGN.md` first. It's the design system: colour tokens in `app/globals.css` (light only, white background), Phosphor icons, 3D `data-press` tiles and `AppShell`. Don't hard-code colours in pages or use emoji in interface chrome.
 - **Teacher writes:** check ownership with the teacher's own RLS client, then write topics, materials and files with the service role (see `app/teacher/curricula/actions.ts`). Admin pages use the service role after `requireAdmin()`.
 - **Entitlements:** check features via `s.ent` from the session. For anything child-specific, use `withChildEntitlements(s, childId)` (or `requireActiveChild()`, which already applies it) so the School plan is respected. Enforce on the server as well as in the UI.
 - **AI:** `@anthropic-ai/sdk`. The default model is `claude-opus-5-5` (override with `CLASSBRIDGE_AI_MODEL` / `CLASSBRIDGE_AI_FAST_MODEL`). Use structured outputs via zod and server-side fallback. Every child-facing call goes through `lib/ai/safety.ts`. The app must work **without** `ANTHROPIC_API_KEY` by falling back to sample lessons and static panda lines.

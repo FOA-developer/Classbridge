@@ -1,4 +1,6 @@
-import { ChalkboardTeacher, Check, Paperclip } from "@phosphor-icons/react/dist/ssr";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
+import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { Paperclip } from "@phosphor-icons/react/dist/ssr/Paperclip";
 import Link from "next/link";
 import type { Curriculum } from "@/lib/data/curricula";
 import { followCurriculumAction, unfollowCurriculumAction } from "./actions";

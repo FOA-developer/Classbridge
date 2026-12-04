@@ -1,4 +1,10 @@
-import { Books, Buildings, Flag, GlobeHemisphereEast, Plus, Star, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import { Books } from "@phosphor-icons/react/dist/ssr/Books";
+import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { Flag } from "@phosphor-icons/react/dist/ssr/Flag";
+import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/ssr/GlobeHemisphereEast";
+import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
+import { Star } from "@phosphor-icons/react/dist/ssr/Star";
+import { UsersThree } from "@phosphor-icons/react/dist/ssr/UsersThree";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireTeacher } from "@/lib/session";

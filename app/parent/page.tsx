@@ -4,7 +4,13 @@ import { getChildren, requireParentUnlocked } from "@/lib/session";
 import { getProgress, relativeTime } from "@/lib/data/progress";
 import { currentPlan } from "@/lib/entitlements";
 import { PandaFace } from "@/components/panda/Panda";
-import { ArrowRight, ArrowsClockwise, Bell, CheckCircle, LockSimple, Plus, Star } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { ArrowsClockwise } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { Bell } from "@phosphor-icons/react/dist/ssr/Bell";
+import { CheckCircle } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { LockSimple } from "@phosphor-icons/react/dist/ssr/LockSimple";
+import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
+import { Star } from "@phosphor-icons/react/dist/ssr/Star";
 import { lockParentAreaAction, markNotificationsReadAction } from "./actions";
 
 export const metadata: Metadata = { title: "Parent dashboard" };

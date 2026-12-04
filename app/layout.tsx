@@ -3,12 +3,14 @@ import { Nunito } from "next/font/google";
 import "./globals.css";
 import { hasSupabase } from "@/lib/env";
 import { ConnectionStatus } from "@/components/ConnectionStatus";
+import { DevServiceWorkerReset } from "@/components/DevServiceWorkerReset";
+import { ActionPendingOverlay } from "@/components/panda/ActionPendingOverlay";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin", "latin-ext"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "ClassBridge", template: "%s · ClassBridge" },
-  description: "Connecting Every Child to Better Learning — personalised, multilingual learning for African children, with parent and teacher dashboards.",
+  description: "Making quality education accessible to every African child: free to start, in their own language, on the phone they already have, even offline.",
   manifest: "/manifest.webmanifest",
   applicationName: "ClassBridge",
   appleWebApp: { capable: true, title: "ClassBridge", statusBarStyle: "default" },
@@ -16,10 +18,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#15110f" },
-  ],
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -34,6 +33,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </div>
         )}
         <a href="#content" className="skip-link btn-primary min-h-11 px-4 py-2 text-xs">Skip to content</a>
+        <DevServiceWorkerReset />
+        <ActionPendingOverlay />
         <ConnectionStatus />
         <div id="content" tabIndex={-1} className="outline-none">{children}</div>
       </body>

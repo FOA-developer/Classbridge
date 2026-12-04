@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowsClockwise, Check, Info, Lock, Play, Star } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ArrowsClockwise } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { Info } from "@phosphor-icons/react/dist/ssr/Info";
+import { Lock } from "@phosphor-icons/react/dist/ssr/Lock";
+import { Play } from "@phosphor-icons/react/dist/ssr/Play";
+import { Star } from "@phosphor-icons/react/dist/ssr/Star";
 import { requireActiveChild } from "@/lib/session";
 import { getTopicsForChild, type TopicView } from "@/lib/data/learning";
 import { translator } from "@/lib/i18n/messages";

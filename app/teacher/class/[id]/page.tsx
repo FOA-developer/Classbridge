@@ -1,4 +1,10 @@
-import { ArrowLeft, ArrowRight, Check, ClipboardText, FileText, Flag, Plus } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { ClipboardText } from "@phosphor-icons/react/dist/ssr/ClipboardText";
+import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
+import { Flag } from "@phosphor-icons/react/dist/ssr/Flag";
+import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTeacher } from "@/lib/session";

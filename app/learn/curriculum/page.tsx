@@ -1,4 +1,10 @@
-import { Bank, Books, Buildings, Check, GearSix, GlobeHemisphereEast, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { Bank } from "@phosphor-icons/react/dist/ssr/Bank";
+import { Books } from "@phosphor-icons/react/dist/ssr/Books";
+import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { GearSix } from "@phosphor-icons/react/dist/ssr/GearSix";
+import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/ssr/GlobeHemisphereEast";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import Link from "next/link";
 import { requireActiveChild } from "@/lib/session";
 import { getRefData } from "@/lib/data/learning";

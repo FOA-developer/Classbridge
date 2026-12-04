@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle, WifiSlash } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { WifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
 import { useEffect, useState } from "react";
 import { flushOutbox } from "@/lib/offline/sync";
 

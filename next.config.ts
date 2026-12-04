@@ -16,7 +16,9 @@ const withSerwist = withSerwistInit({
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Teachers upload learning materials (up to 10 MB) through server actions.
-  experimental: { serverActions: { bodySizeLimit: "11mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "11mb" },
+  },
 };
 
 export default withSerwist(nextConfig);

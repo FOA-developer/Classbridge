@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle, UploadSimple } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { UploadSimple } from "@phosphor-icons/react/dist/csr/UploadSimple";
 import { useActionState, useEffect, useRef } from "react";
 import { uploadMaterialAction } from "../actions";
 

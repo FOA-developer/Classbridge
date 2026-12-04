@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, WifiHigh } from "@phosphor-icons/react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { WifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { useEffect, useState } from "react";
 import { offlineDB, type OfflineProfile, type OfflineTopic } from "@/lib/offline/db";
 import { pendingCount } from "@/lib/offline/sync";

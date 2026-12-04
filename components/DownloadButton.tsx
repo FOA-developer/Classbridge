@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { downloadForOffline, downloadedTopicIds } from "@/lib/offline/downloads";
-import { CheckCircle, CircleNotch, DownloadSimple } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { DownloadSimple } from "@phosphor-icons/react/dist/csr/DownloadSimple";
 
 /** Saves lessons + quizzes to this device for offline learning. */
 export function DownloadButton({

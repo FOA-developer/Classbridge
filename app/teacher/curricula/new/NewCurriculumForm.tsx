@@ -1,6 +1,6 @@
 "use client";
 
-import { GlobeHemisphereEast } from "@phosphor-icons/react";
+import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/csr/GlobeHemisphereEast";
 import { useActionState, useState } from "react";
 import { createCurriculumAction } from "../actions";
 

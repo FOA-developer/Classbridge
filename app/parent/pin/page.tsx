@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LockKey } from "@phosphor-icons/react/dist/ssr";
+import { LockKey } from "@phosphor-icons/react/dist/ssr/LockKey";
 import { requireParent } from "@/lib/session";
 import { PinForm } from "./PinForm";
 

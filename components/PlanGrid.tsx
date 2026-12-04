@@ -5,7 +5,9 @@ import Link from "next/link";
 import { PLANS, PLAN_PRICES } from "@/lib/curriculum/seed-data";
 import { planAudienceLabel } from "@/lib/entitlements";
 import { CURRENCIES, formatPrice } from "@/lib/money";
-import { CheckCircle, Minus } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
+
 
 type Cell = string | boolean;
 const COMPARISON: { feature: string; free: Cell; premium: Cell; school: Cell }[] = [

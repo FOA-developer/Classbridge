@@ -5,7 +5,7 @@ import { getRefData } from "@/lib/data/learning";
 import { ChildForm } from "./ChildForm";
 import { Logo } from "@/components/Logo";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 
 export const metadata: Metadata = { title: "Add a child" };
 

@@ -1,26 +1,48 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChalkboardTeacher,
-  Check,
-  CloudArrowDown,
-  Lock,
-  Star,
-  Target,
-  Translate,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { Books } from "@phosphor-icons/react/dist/ssr/Books";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
+import { DeviceMobile } from "@phosphor-icons/react/dist/ssr/DeviceMobile";
+import { HandHeart } from "@phosphor-icons/react/dist/ssr/HandHeart";
+import { CloudArrowDown } from "@phosphor-icons/react/dist/ssr/CloudArrowDown";
+import { Target } from "@phosphor-icons/react/dist/ssr/Target";
+import { Translate } from "@phosphor-icons/react/dist/ssr/Translate";
+import { UsersThree } from "@phosphor-icons/react/dist/ssr/UsersThree";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PandaFace } from "@/components/panda/Panda";
+import { HeroPanda } from "@/components/panda/HeroPanda";
 import { COUNTRIES, LANGUAGES } from "@/lib/curriculum/seed-data";
 import { SiteFooter } from "@/components/SiteFooter";
 
-const GREETINGS = [
-  { word: "Sannu!", lang: "Hausa" },
-  { word: "Báwo ni!", lang: "Yorùbá" },
-  { word: "Ndewo!", lang: "Igbo" },
-  { word: "Sawubona!", lang: "siSwati" },
+/** The accessibility promise. Every answer must stay true to what the product actually does. */
+const BARRIERS = [
+  {
+    barrier: "Lessons and tutoring cost money many families don't have.",
+    answer: "Every family can start on the Free plan, with no card needed. Teachers always use ClassBridge free.",
+    icon: HandHeart,
+  },
+  {
+    barrier: "Most learning is only in English, not the language spoken at home.",
+    answer: "Children learn in Hausa, Yorùbá, Igbo, siSwati or English, with more languages on the way, on every plan.",
+    icon: Translate,
+  },
+  {
+    barrier: "Data is expensive and the internet comes and goes.",
+    answer: "Save lessons once and keep learning offline. Progress syncs when the phone is back online.",
+    icon: CloudArrowDown,
+  },
+  {
+    barrier: "Many families share one phone and have no computer.",
+    answer: "It runs in the phone's web browser with nothing to install. Each child gets their own profile, and a parent PIN keeps settings safe.",
+    icon: DeviceMobile,
+  },
+  {
+    barrier: "Learning apps rarely follow African school curricula.",
+    answer: "Lessons follow the national curricula of Nigeria, Tanzania, Rwanda, Eswatini and Somalia, and local teachers publish their own.",
+    icon: Books,
+  },
 ];
+
 
 export default function Home() {
   const active = LANGUAGES.filter((l) => l.status !== "planned");
@@ -33,15 +55,14 @@ export default function Home() {
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 md:grid-cols-[1.15fr_1fr] md:pt-20 md:pb-28">
           <div className="animate-rise">
             <h1 className="text-[2.6rem] leading-[1.02] font-black tracking-[-0.03em] md:text-[4rem]">
-              Every child,
+              Good learning,
               <br />
-              <span className="text-maroon-ink">their curriculum,</span>
-              <br />
-              their language.
+              <span className="text-maroon-ink">within every child&apos;s reach.</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-              Short, friendly lessons from Nigeria, Tanzania, Rwanda, Eswatini and Somalia&apos;s curricula, with a panda study buddy, and
-              parents and teachers following along.
+              A child&apos;s education shouldn&apos;t depend on money, language, internet or where they live. ClassBridge is free to start,
+              teaches in the child&apos;s own language, follows their country&apos;s curriculum and works offline on the phone the family
+              already has.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/signup?role=parent" className="btn-primary group pr-3">
@@ -52,14 +73,39 @@ export default function Home() {
               </Link>
               <Link href="/signup?role=teacher" className="btn-ghost">I&apos;m a teacher</Link>
             </div>
-            <p className="mt-4 text-sm text-muted">Free plan for every family · Teachers always free</p>
+            <p className="mt-4 text-sm font-bold text-muted">Free for every family · Works offline · No app download needed</p>
           </div>
 
-          <LessonPathPreview />
+          <HeroPanda />
+        </section>
+
+        {/* The main aim: access. Each barrier a child faces, and how ClassBridge removes it. */}
+        <section aria-labelledby="access" className="bg-maroon py-20 text-white md:py-28">
+          <div className="mx-auto max-w-6xl px-4">
+            <h2 id="access" className="max-w-3xl text-3xl font-black md:text-[2.75rem] md:leading-[1.1]">
+              We&apos;re here to make education accessible to every child.
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg text-white/90">
+              Too many children miss out on learning for reasons that have nothing to do with how bright they are. These are the barriers
+              ClassBridge is built to remove.
+            </p>
+            <ol className="stagger mt-12 divide-y divide-white/20 border-y border-white/20">
+              {BARRIERS.map((b, i) => (
+                <li key={b.barrier} className="grid gap-3 py-7 md:grid-cols-[4rem_1fr_1.2fr] md:gap-8">
+                  <span className="font-mono text-sm font-bold text-white/75" aria-hidden>0{i + 1}</span>
+                  <p className="text-xl leading-snug font-black">{b.barrier}</p>
+                  <p className="flex gap-3 text-lg leading-relaxed text-white/90">
+                    <b.icon size={26} weight="fill" className="mt-0.5 shrink-0 text-gold" aria-hidden />
+                    <span>{b.answer}</span>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
         {/* Bento: what makes ClassBridge different */}
-        <section className="border-y border-line bg-card/60 py-20 md:py-28">
+        <section className="border-b border-line bg-raised/60 py-20 md:py-28">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="max-w-2xl text-3xl font-black md:text-[2.5rem] md:leading-tight">Built for learners, families and teachers across Africa.</h2>
             <div className="stagger mt-12 grid gap-4 md:grid-cols-6">
@@ -111,11 +157,11 @@ export default function Home() {
         {/* Closing CTA */}
         <section className="px-4 pb-24">
           <div className="shell mx-auto max-w-6xl">
-            <div className="relative overflow-hidden rounded-[calc(2rem-0.375rem)] bg-maroon px-6 py-14 text-center text-white md:py-20">
+            <div className="relative overflow-hidden rounded-[calc(2rem-0.375rem)] bg-green px-6 py-14 text-center text-white md:py-20">
               <div className="mx-auto flex justify-center"><PandaFace mood="happy" size={96} grounded={false} /></div>
-              <h2 className="mt-4 text-3xl font-black md:text-[2.5rem]">Ready when your child is.</h2>
-              <p className="mx-auto mt-3 max-w-xl text-white/85">
-                Start on the Free plan. Upgrade to Individual, Family or School when you&apos;re ready.
+              <h2 className="mt-4 text-3xl font-black md:text-[2.5rem]">Every child deserves the chance to learn.</h2>
+              <p className="mx-auto mt-3 max-w-xl text-white">
+                Start free today. No card, no app download, and lessons in your child&apos;s own language.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <Link href="/signup" className="btn-gold">Create free account</Link>
@@ -127,57 +173,6 @@ export default function Home() {
       </main>
       <SiteFooter />
     </>
-  );
-}
-
-/** Illustrative lesson path: what a child sees, in miniature. Decorative. */
-function LessonPathPreview() {
-  const nodes = [
-    { x: "left-[38%]", state: "done" },
-    { x: "left-[52%]", state: "done" },
-    { x: "left-[40%]", state: "current" },
-    { x: "left-[26%]", state: "locked" },
-  ] as const;
-  return (
-    <div className="animate-pop relative mx-auto w-full max-w-md" aria-hidden>
-      <div className="shell">
-        <div className="shell-core relative h-[26rem] overflow-hidden p-0">
-          <div className="m-3 rounded-2xl bg-green px-4 py-3 text-white" data-press style={{ "--depth": "4px", "--edge": "var(--cb-green-edge)" } as React.CSSProperties}>
-            <div className="text-[11px] font-extrabold tracking-[0.12em] text-white/80 uppercase">Mathematics · Term 1</div>
-            <div className="text-lg font-black">Fractions</div>
-          </div>
-          {nodes.map((n, i) => (
-            <span key={i} className={`absolute ${n.x}`} style={{ top: `${6.5 + i * 4.6}rem` }}>
-              <PathDot state={n.state} />
-            </span>
-          ))}
-          <div className="absolute right-6 bottom-20 flex flex-col items-end gap-2">
-            <div className="rounded-2xl rounded-br-md border-2 border-line bg-card px-3 py-2 text-sm font-bold">
-              {GREETINGS.map((g) => g.word).join(" ")}
-            </div>
-            <PandaFace mood="happy" size={110} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PathDot({ state }: { state: "done" | "current" | "locked" }) {
-  if (state === "locked")
-    return (
-      <span className="grid h-16 w-16 place-items-center rounded-full bg-raised text-muted" data-press style={{ "--depth": "6px", "--edge": "var(--cb-line-strong)" } as React.CSSProperties}>
-        <Lock size={26} weight="fill" />
-      </span>
-    );
-  const current = state === "current";
-  return (
-    <span
-      className={`grid h-16 w-16 place-items-center rounded-full text-white ${current ? "bg-gold text-on-gold ring-4 ring-gold/30" : "bg-maroon"}`}
-      data-press style={{ "--depth": "6px", "--edge": current ? "var(--cb-gold-edge)" : "var(--cb-maroon-edge)" } as React.CSSProperties}
-    >
-      {current ? <Star size={28} weight="fill" /> : <Check size={28} weight="bold" />}
-    </span>
   );
 }
 

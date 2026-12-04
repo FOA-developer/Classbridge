@@ -7,7 +7,8 @@ import { translator } from "@/lib/i18n/messages";
 import { LessonPlayer } from "@/components/LessonPlayer";
 import { PandaBuddy } from "@/components/panda/Panda";
 import { hasAI } from "@/lib/env";
-import { ArrowLeft, ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
 import { aiQuota } from "@/lib/data/ai-quota";
 import { formatBytes, signMaterials, type Material } from "@/lib/data/curricula";
 

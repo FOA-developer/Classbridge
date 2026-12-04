@@ -1,6 +1,6 @@
 "use client";
 
-import { WifiHigh } from "@phosphor-icons/react";
+import { WifiHigh } from "@phosphor-icons/react/dist/csr/WifiHigh";
 import { useEffect, useState } from "react";
 import { offlineStorageSummary, removeDownloads } from "@/lib/offline/downloads";
 import { pendingCount } from "@/lib/offline/sync";

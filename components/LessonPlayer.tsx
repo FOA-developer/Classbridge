@@ -5,24 +5,22 @@ import type { PlayableLesson } from "@/lib/lesson";
 import { translator } from "@/lib/i18n/messages";
 import { PandaBuddy, type PandaMood } from "@/components/panda/Panda";
 import { recordAttempt, recordEvent } from "@/lib/offline/sync";
-import {
-  ArrowCounterClockwise,
-  Barbell,
-  CaretLeft,
-  CaretRight,
-  ChatCircleDots,
-  Check,
-  CheckCircle,
-  CircleNotch,
-  HandsClapping,
-  Info,
-  Lightbulb,
-  PencilSimpleLine,
-  Sparkle,
-  Trophy,
-  WifiSlash,
-  X,
-} from "@phosphor-icons/react";
+import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
+import { Barbell } from "@phosphor-icons/react/dist/csr/Barbell";
+import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { ChatCircleDots } from "@phosphor-icons/react/dist/csr/ChatCircleDots";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { HandsClapping } from "@phosphor-icons/react/dist/csr/HandsClapping";
+import { Info } from "@phosphor-icons/react/dist/csr/Info";
+import { Lightbulb } from "@phosphor-icons/react/dist/csr/Lightbulb";
+import { PencilSimpleLine } from "@phosphor-icons/react/dist/csr/PencilSimpleLine";
+import { Sparkle } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { Trophy } from "@phosphor-icons/react/dist/csr/Trophy";
+import { WifiSlash } from "@phosphor-icons/react/dist/csr/WifiSlash";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 
 type Props = {
   lesson: PlayableLesson;

@@ -1,4 +1,11 @@
-import { File, FileDoc, FileImage, FilePdf, FilePpt, FileAudio, FileVideo, FileText } from "@phosphor-icons/react/dist/ssr";
+import { File } from "@phosphor-icons/react/dist/ssr/File";
+import { FileDoc } from "@phosphor-icons/react/dist/ssr/FileDoc";
+import { FileImage } from "@phosphor-icons/react/dist/ssr/FileImage";
+import { FilePdf } from "@phosphor-icons/react/dist/ssr/FilePdf";
+import { FilePpt } from "@phosphor-icons/react/dist/ssr/FilePpt";
+import { FileAudio } from "@phosphor-icons/react/dist/ssr/FileAudio";
+import { FileVideo } from "@phosphor-icons/react/dist/ssr/FileVideo";
+import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
 
 /** Phosphor icon for a material's file type. */
 export function FileIcon({ mime, size = 22, className = "" }: { mime: string | null | undefined; size?: number; className?: string }) {

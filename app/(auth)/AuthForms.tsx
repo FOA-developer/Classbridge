@@ -4,7 +4,11 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { completeOnboardingAction, signInAction, signUpAction, type FormState } from "./actions";
 import { COUNTRIES } from "@/lib/curriculum/seed-data";
-import { ChalkboardTeacher, CheckCircle, Circle, UsersThree, WarningCircle } from "@phosphor-icons/react";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/csr/ChalkboardTeacher";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { Circle } from "@phosphor-icons/react/dist/csr/Circle";
+import { UsersThree } from "@phosphor-icons/react/dist/csr/UsersThree";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 
 function Alert({ state }: { state: FormState }) {
   if (!state) return null;

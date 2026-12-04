@@ -1,4 +1,7 @@
-import { ArrowsClockwise, Circle, CircleHalf, Star } from "@phosphor-icons/react/dist/ssr";
+import { ArrowsClockwise } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { Circle } from "@phosphor-icons/react/dist/ssr/Circle";
+import { CircleHalf } from "@phosphor-icons/react/dist/ssr/CircleHalf";
+import { Star } from "@phosphor-icons/react/dist/ssr/Star";
 import type { MasteryStatus } from "@/lib/progress/mastery";
 import type { MessageKey } from "@/lib/i18n/messages";
 

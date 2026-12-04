@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { updateLearnerSettingsAction } from "../actions";
-import { CheckCircle, GlobeHemisphereEast, Translate } from "@phosphor-icons/react";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/csr/GlobeHemisphereEast";
+import { Translate } from "@phosphor-icons/react/dist/csr/Translate";
 
 type Props = {
   child: { language_code: string; country_code: string; level_id: string };

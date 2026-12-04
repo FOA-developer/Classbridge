@@ -1,4 +1,7 @@
-import { ChalkboardTeacher, Paperclip, PencilSimple, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
+import { Paperclip } from "@phosphor-icons/react/dist/ssr/Paperclip";
+import { PencilSimple } from "@phosphor-icons/react/dist/ssr/PencilSimple";
+import { ShieldCheck } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import type { Metadata } from "next";
 import { FileIcon } from "@/components/FileIcon";
 import { requireAdmin } from "@/lib/session";

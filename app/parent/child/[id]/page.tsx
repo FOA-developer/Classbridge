@@ -1,4 +1,13 @@
-import { Alarm, ArrowLeft, Bank, Books, Buildings, ChalkboardTeacher, CheckCircle, Lock, Star, WarningCircle } from "@phosphor-icons/react/dist/ssr";
+import { Alarm } from "@phosphor-icons/react/dist/ssr/Alarm";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { Bank } from "@phosphor-icons/react/dist/ssr/Bank";
+import { Books } from "@phosphor-icons/react/dist/ssr/Books";
+import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
+import { CheckCircle } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { Lock } from "@phosphor-icons/react/dist/ssr/Lock";
+import { Star } from "@phosphor-icons/react/dist/ssr/Star";
+import { WarningCircle } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireParentUnlocked, withChildEntitlements, type Child } from "@/lib/session";

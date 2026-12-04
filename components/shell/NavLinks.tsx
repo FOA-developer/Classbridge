@@ -2,20 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import {
-  BookOpenText,
-  Books,
-  ChalkboardTeacher,
-  ChartBar,
-  Crown,
-  FilePlus,
-  Files,
-  GearSix,
-  HouseSimple,
-  Shield,
-  UsersThree,
-  type Icon,
-} from "@phosphor-icons/react";
+import { BookOpenText } from "@phosphor-icons/react/dist/csr/BookOpenText";
+import { Books } from "@phosphor-icons/react/dist/csr/Books";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/csr/ChalkboardTeacher";
+import { ChartBar } from "@phosphor-icons/react/dist/csr/ChartBar";
+import { Crown } from "@phosphor-icons/react/dist/csr/Crown";
+import { FilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
+import { Files } from "@phosphor-icons/react/dist/csr/Files";
+import { GearSix } from "@phosphor-icons/react/dist/csr/GearSix";
+import { HouseSimple } from "@phosphor-icons/react/dist/csr/HouseSimple";
+import { Shield } from "@phosphor-icons/react/dist/csr/Shield";
+import { UsersThree } from "@phosphor-icons/react/dist/csr/UsersThree";
+import type { Icon } from "@phosphor-icons/react";
 
 /** Icons are referenced by key so server layouts can pass plain data to this client component. */
 const ICONS: Record<string, Icon> = {

@@ -1,10 +1,18 @@
-import { PandaFace } from "@/components/panda/Panda";
+import { PandaLoader } from "@/components/panda/PandaLoader";
+
+/** Learner pages: the panda's "getting ready" line rotates through every MVP language. */
+const READY = [
+  { text: "Loading… good things take time", lang: "en" },
+  { text: "Ana shiryawa…", lang: "ha" },
+  { text: "Ó ń múra sílẹ̀…", lang: "yo" },
+  { text: "Ọ na-akwado…", lang: "ig" },
+  { text: "Kuyalungiswa…", lang: "ss" },
+];
 
 export default function Loading() {
   return (
-    <div className="flex flex-col items-center gap-3 py-16 text-center" role="status" aria-live="polite">
-      <PandaFace mood="thinking" size={120} />
-      <p className="text-lg font-bold text-muted">Getting your lesson ready… · Ana shiryawa… · Ó ń múra… · Ọ na-akwado… · Kuyalungiswa…</p>
+    <div className="grid min-h-[60dvh] place-items-center py-10">
+      <PandaLoader size={190} messages={READY} />
     </div>
   );
 }
