@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, WifiHigh } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { offlineDB, type OfflineProfile, type OfflineTopic } from "@/lib/offline/db";
 import { pendingCount } from "@/lib/offline/sync";
@@ -68,23 +69,23 @@ export function OfflineApp() {
 
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="border-b border-line bg-white">
+      <header className="border-b border-line bg-card">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Logo />
-          <span className={`chip ${online ? "bg-green-soft text-green" : "bg-brown text-white"}`}>
+          <span className={`chip ${online ? "bg-green-soft text-green-ink" : "bg-brown text-white"}`}>
             {online ? `● ${t("online")}` : `● ${t("offline")}`}
           </span>
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-4 py-6">
         {pending > 0 && (
-          <p className="mb-4 rounded-2xl bg-gold-soft px-4 py-2 text-sm font-bold text-brown">
-            📶 {pending} saved activit{pending === 1 ? "y" : "ies"} will sync when you&apos;re back online{online ? " (sign in to sync)" : ""}.
+          <p className="mb-4 rounded-2xl bg-gold-soft px-4 py-2 text-sm font-bold text-brown-ink">
+            <WifiHigh size={18} weight="bold" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}{pending} saved activit{pending === 1 ? "y" : "ies"} will sync when you&apos;re back online{online ? " (sign in to sync)" : ""}.
           </p>
         )}
         {online && (
           <p className="mb-4 text-sm">
-            You&apos;re online. <a className="font-bold text-maroon underline" href="/profiles">Go to the full ClassBridge app →</a>
+            You&apos;re online. <a className="font-bold text-maroon-ink underline" href="/profiles">Go to the full ClassBridge app →</a>
           </p>
         )}
 
@@ -107,7 +108,7 @@ export function OfflineApp() {
           />
         ) : active ? (
           <div className="space-y-4">
-            <button className="text-sm font-bold text-muted" onClick={() => setActive(null)}>← {t("switchProfile")}</button>
+            <button className="text-sm font-bold text-muted" onClick={() => setActive(null)}><ArrowLeft size={18} weight="bold" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}{t("switchProfile")}</button>
             <PandaBuddy
               name={active.panda_name}
               mood={online ? "happy" : "offline"}
@@ -122,12 +123,12 @@ export function OfflineApp() {
                 {topics.map((tp) => {
                   const m = mastery[tp.topicId];
                   return (
-                    <button key={tp.key} onClick={() => setLesson(tp)} className="card flex items-center justify-between gap-3 py-4 text-left hover:border-maroon">
+                    <button key={tp.key} onClick={() => setLesson(tp)} className="card flex items-center justify-between gap-3 py-4 text-left hover:border-maroon-ink">
                       <span>
                         <span className="block font-extrabold">{tp.title}</span>
                         <span className="text-sm text-muted">{tp.subjectName}</span>
                       </span>
-                      <span className="chip bg-green-soft text-green">{m ? STATUS_LABEL[m.status] : t("startLesson")}</span>
+                      <span className="chip bg-green-soft text-green-ink">{m ? STATUS_LABEL[m.status] : t("startLesson")}</span>
                     </button>
                   );
                 })}
@@ -144,9 +145,9 @@ export function OfflineApp() {
             ) : (
               <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {profiles.map((p) => (
-                  <button key={p.id} onClick={() => openProfile(p)} className="card flex flex-col items-center gap-2 p-6 hover:border-maroon">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-maroon-soft text-3xl font-black text-maroon">{p.display_name[0]}</span>
-                    <span className="text-lg font-extrabold">{p.display_name}</span>
+                  <button key={p.id} onClick={() => openProfile(p)} className="card flex flex-col items-center gap-2 p-6 hover:border-maroon-ink">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-maroon-soft text-3xl font-black text-maroon-ink">{p.display_name[0]}</span>
+                    <span className="text-lg font-black">{p.display_name}</span>
                     <span className="text-sm text-muted">{p.level_name}</span>
                   </button>
                 ))}

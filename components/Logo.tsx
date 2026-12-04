@@ -21,7 +21,7 @@ export function LogoMark({ size = 40, mono = false }: { size?: number; mono?: bo
       {/* Cloud */}
       <path
         d="M41 12a6 6 0 0 1 11.5 1.5A4.5 4.5 0 0 1 52 22H39a4.5 4.5 0 0 1 2-10z"
-        fill={mono ? "currentColor" : "#fff"}
+        fill={mono ? "currentColor" : "var(--cb-card)"}
         stroke={gold}
         strokeWidth="2.5"
       />
@@ -34,8 +34,8 @@ export function Logo({ size = 36 }: { size?: number }) {
     <span className="inline-flex items-center gap-2">
       <LogoMark size={size} />
       <span className="text-xl font-extrabold tracking-tight">
-        <span className="text-maroon">Class</span>
-        <span className="text-green">Bridge</span>
+        <span className="text-maroon-ink">Class</span>
+        <span className="text-green-ink">Bridge</span>
       </span>
     </span>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Alarm } from "@phosphor-icons/react";
 
 type Reminder = { child_id: string; name: string; days: number[]; time: string };
 
@@ -14,8 +15,11 @@ export function ReminderBanner({ reminders }: { reminders: Reminder[] }) {
   }, [reminders]);
   if (!due.length) return null;
   return (
-    <div role="status" className="mx-auto mt-6 max-w-xl rounded-3xl border-2 border-gold bg-gold-soft px-5 py-3 text-center font-bold text-brown">
-      ⏰ It&apos;s learning time for {due.map((d) => d.name).join(" and ")}! Pick your profile to start.
+    <div role="status" className="animate-pop mx-auto mt-6 flex max-w-xl items-center gap-3 rounded-2xl border-2 border-gold/60 bg-gold-soft px-4 py-3 font-bold text-gold-ink">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gold text-on-gold">
+        <Alarm size={22} weight="fill" aria-hidden />
+      </span>
+      It&apos;s learning time for {due.map((d) => d.name).join(" and ")}! Pick your profile to start.
     </div>
   );
 }

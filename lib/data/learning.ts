@@ -7,6 +7,7 @@ import { hasServiceRole } from "@/lib/env";
 import { generateLesson, type LearnerContext } from "@/lib/ai/services";
 import { validateLesson, type LessonContent, type PlayableLesson } from "@/lib/lesson";
 import { SAMPLE_LESSONS } from "@/lib/curriculum/sample-lessons";
+import { childCurriculumIds } from "@/lib/data/curricula";
 
 export type TopicRow = {
   id: string;
@@ -19,6 +20,8 @@ export type TopicRow = {
   sort: number;
   source: "seed" | "teacher";
   class_id: string | null;
+  curriculum_id: string | null;
+  lesson_text: string | null;
   review_status: "draft" | "approved";
   sample_key: string | null;
 };
@@ -61,40 +64,40 @@ export async function learnerContext(supabase: Supa, child: Child): Promise<Lear
 }
 
 /**
- * Topics the child sees: their country+level's seeded curriculum, plus topics their own teachers added
- * for classes the child has joined (matching level). Locked flags follow the plan.
+ * Topics the child sees:
+ * - the official (seeded) curriculum for their country + class level, and
+ * - every teacher curriculum they follow, or that was made for a class they've joined (any level).
+ * Locked flags follow the plan; teacher-published topics are never locked.
  */
 export async function getTopicsForChild(supabase: Supa, child: Child, ent: Entitlements): Promise<TopicView[]> {
-  const { data: memberships } = await supabase
-    .from("class_members")
-    .select("class_id, classes(name, level_id)")
-    .eq("child_id", child.id);
-  const classRows = (memberships ?? []) as unknown as { class_id: string; classes: { name: string; level_id: string } | null }[];
-  const classIds = classRows.filter((m) => m.classes?.level_id === child.level_id).map((m) => m.class_id);
-  const classNames = new Map(classRows.map((m) => [m.class_id, m.classes?.name ?? ""]));
-
-  let query = supabase.from("curriculum_topics").select("*").eq("level_id", child.level_id);
-  query = classIds.length
-    ? query.or(`class_id.is.null,class_id.in.(${classIds.join(",")})`)
-    : query.is("class_id", null);
-  const [{ data: topics }, { data: mastery }] = await Promise.all([
-    query.order("sort"),
+  const { all: curriculumIds } = await childCurriculumIds(supabase, child.id);
+  const [{ data: official }, teacher, { data: mastery }] = await Promise.all([
+    supabase.from("curriculum_topics").select("*").eq("level_id", child.level_id).is("curriculum_id", null).is("class_id", null).order("sort"),
+    curriculumIds.length
+      ? Promise.all([
+          supabase.from("curriculum_topics").select("*").in("curriculum_id", curriculumIds).order("sort"),
+          supabase.from("curricula").select("id, title, author_name").in("id", curriculumIds).eq("hidden", false),
+        ])
+      : Promise.resolve(null),
     supabase.from("topic_mastery").select("topic_id, status, score").eq("child_id", child.id),
   ]);
   const m = new Map((mastery ?? []).map((r) => [r.topic_id as string, r as { status: MasteryStatus; score: number }]));
+  const curricula = new Map(((teacher?.[1].data ?? []) as { id: string; title: string; author_name: string }[]).map((c) => [c.id, c]));
+  const teacherTopics = ((teacher?.[0].data ?? []) as TopicRow[]).filter((tp) => tp.curriculum_id && curricula.has(tp.curriculum_id));
 
   const counters = new Map<string, number>();
-  return ((topics ?? []) as TopicRow[]).map((tp) => {
+  return [...((official ?? []) as TopicRow[]), ...teacherTopics].map((tp) => {
     const key = tp.subject_id;
     const idx = tp.source === "seed" ? (counters.get(key) ?? 0) : 0;
     if (tp.source === "seed") counters.set(key, idx + 1);
     const ms = m.get(tp.id);
+    const cur = tp.curriculum_id ? curricula.get(tp.curriculum_id) : undefined;
     return {
       ...tp,
       locked: isTopicLocked(ent, idx, tp.source),
       status: ms?.status ?? "new",
       score: Number(ms?.score ?? 0),
-      className: tp.class_id ? classNames.get(tp.class_id) : undefined,
+      className: cur ? `${cur.title}${cur.author_name ? ` · ${cur.author_name}` : ""}` : undefined,
     };
   });
 }
@@ -151,7 +154,10 @@ export async function resolveLesson(
   }
 
   try {
-    const content = await generateLesson({ title: topic.title, objectives: topic.objectives, subjectName: topic.subjectName }, ctx);
+    const content = await generateLesson(
+      { title: topic.title, objectives: topic.objectives, subjectName: topic.subjectName, teacherText: topic.lesson_text },
+      ctx,
+    );
     const id = await save(lang, content, true);
     return asPlayable({ id, language_code: lang, content, ai_generated: true });
   } catch (err) {

@@ -41,3 +41,18 @@ export async function quickLanguageAction(form: FormData) {
   revalidatePath("/learn", "layout");
   redirect(back.startsWith("/learn") ? back : "/learn");
 }
+
+/** A child adds/removes a teacher's curriculum (the official one is always included). */
+export async function followCurriculumAction(form: FormData) {
+  const { s, child } = await requireActiveChild();
+  const id = String(form.get("curriculum_id"));
+  const { data: cur } = await s.supabase.from("curricula").select("id").eq("id", id).eq("hidden", false).maybeSingle();
+  if (cur) await s.supabase.from("child_curricula").upsert({ child_id: child.id, curriculum_id: cur.id });
+  revalidatePath("/learn", "layout");
+}
+
+export async function unfollowCurriculumAction(form: FormData) {
+  const { s, child } = await requireActiveChild();
+  await s.supabase.from("child_curricula").delete().eq("child_id", child.id).eq("curriculum_id", String(form.get("curriculum_id")));
+  revalidatePath("/learn", "layout");
+}

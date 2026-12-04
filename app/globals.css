@@ -1,82 +1,278 @@
 @import "tailwindcss";
 
 /*
- * ClassBridge brand tokens — inspired by the African Union Commission palette.
- * Values are placeholders until the Graphics Designer confirms final brand values.
- * Text/background pairs are chosen for WCAG AA contrast.
+ * ClassBridge design tokens. The single source of truth for colour; see DESIGN.md.
+ * Brand colours (maroon, brown, green, gold) are fixed. Surfaces, text and "-ink"/"-soft" tints switch for dark mode.
+ * Contrast (checked): white on maroon 10.2:1 · white on brown 8.6:1 · white on green 5.1:1 · ink on gold 7.1:1
+ * (white on gold fails at 2.4:1, so gold always carries ink text). In dark mode, brand-coloured TEXT uses the
+ * lighter "-ink" tints (maroon-ink 7.9:1, green-ink 8.1:1, brown-ink 9.3:1 on the dark page).
  */
 :root {
+  color-scheme: light;
+  /* brand (fills) */
   --cb-maroon: #7a1f2b;
-  --cb-maroon-dark: #5c1620;
-  --cb-maroon-soft: #f6e9eb;
+  --cb-maroon-edge: #5c1620;
   --cb-brown: #6b4226;
-  --cb-brown-soft: #f4ede6;
+  --cb-brown-edge: #4e2f1a;
   --cb-green: #2e7d32;
-  --cb-green-soft: #e8f3e9;
+  --cb-green-edge: #1f5a23;
   --cb-gold: #c9a227;
-  --cb-gold-soft: #fbf4dc;
+  --cb-gold-edge: #9c7b14;
+  /* brand text tints + soft backgrounds */
+  --cb-maroon-ink: #7a1f2b;
+  --cb-maroon-soft: #f7e8ea;
+  --cb-brown-ink: #6b4226;
+  --cb-brown-soft: #f3eae1;
+  --cb-green-ink: #2e7d32;
+  --cb-green-soft: #e6f2e7;
+  --cb-gold-ink: #7a5f0c;
+  --cb-gold-soft: #faf1d6;
+  /* surfaces + text */
+  --cb-page: #fbf7f2;
+  --cb-card: #ffffff;
+  --cb-raised: #f4ece4;
   --cb-ink: #1b1b1b;
+  --cb-on-gold: #1b1b1b; /* text on gold, both themes */
   --cb-muted: #5b5551;
   --cb-line: #e7dfd8;
-  --cb-paper: #fffdf9;
-  --cb-white: #ffffff;
+  --cb-line-strong: #d6cbc1;
+  --cb-overlay: rgb(27 20 16 / 0.55);
+  --cb-shadow: 0 1px 2px rgb(60 30 20 / 0.04), 0 8px 24px -12px rgb(60 30 20 / 0.12);
+  --cb-shadow-lift: 0 2px 4px rgb(60 30 20 / 0.05), 0 18px 40px -16px rgb(60 30 20 / 0.22);
+  --cb-highlight: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  /* motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --cb-maroon-edge: #4a121a;
+    --cb-brown-edge: #3a2213;
+    --cb-green-edge: #184a1b;
+    --cb-gold-edge: #8a6c10;
+    --cb-maroon-ink: #ee9aa4;
+    --cb-maroon-soft: #3a1a1f;
+    --cb-brown-ink: #dfb994;
+    --cb-brown-soft: #33261c;
+    --cb-green-ink: #86cc89;
+    --cb-green-soft: #1c2e1d;
+    --cb-gold-ink: #e4c662;
+    --cb-gold-soft: #332a12;
+    --cb-page: #15110f;
+    --cb-card: #1e1916;
+    --cb-raised: #28211d;
+    --cb-ink: #f5efe9;
+    --cb-muted: #b5aaa2;
+    --cb-line: #362d27;
+    --cb-line-strong: #4a3f37;
+    --cb-overlay: rgb(5 3 2 / 0.7);
+    --cb-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.6);
+    --cb-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 20px 44px -16px rgb(0 0 0 / 0.75);
+    --cb-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
 }
 
 @theme inline {
   --color-maroon: var(--cb-maroon);
-  --color-maroon-dark: var(--cb-maroon-dark);
+  --color-maroon-dark: var(--cb-maroon-edge);
+  --color-maroon-ink: var(--cb-maroon-ink);
   --color-maroon-soft: var(--cb-maroon-soft);
   --color-brown: var(--cb-brown);
+  --color-brown-ink: var(--cb-brown-ink);
   --color-brown-soft: var(--cb-brown-soft);
   --color-green: var(--cb-green);
+  --color-green-ink: var(--cb-green-ink);
   --color-green-soft: var(--cb-green-soft);
   --color-gold: var(--cb-gold);
+  --color-gold-ink: var(--cb-gold-ink);
   --color-gold-soft: var(--cb-gold-soft);
   --color-ink: var(--cb-ink);
+  --color-on-gold: var(--cb-on-gold);
   --color-muted: var(--cb-muted);
   --color-line: var(--cb-line);
-  --color-paper: var(--cb-paper);
+  --color-line-strong: var(--cb-line-strong);
+  --color-paper: var(--cb-page);
+  --color-card: var(--cb-card);
+  --color-raised: var(--cb-raised);
   --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --ease-out: var(--ease-out);
+  --ease-spring: var(--ease-spring);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  /* sticky mobile header / bottom tabs never cover a focused or scrolled-to element */
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 6rem;
 }
+@media (pointer: fine) {
+  html { overscroll-behavior: none; }
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  transform: translateY(-200%);
+  transition: transform 160ms var(--ease-out);
+}
+.skip-link:focus-visible { transform: translateY(0); }
 
 body {
-  background: var(--cb-paper);
+  background: var(--cb-page);
   color: var(--cb-ink);
   font-family: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  font-feature-settings: "ss01";
 }
 
+h1, h2, h3 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+:focus-visible:not([tabindex="-1"]) {
+  outline: 3px solid var(--cb-gold);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+::selection {
+  background: var(--cb-gold-soft);
+  color: var(--cb-ink);
+}
+
+/* ───────── Buttons: chunky 3D "press" buttons (inspo), brand colours ───────── */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  --edge: var(--cb-line-strong);
+  @apply relative inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold tracking-[0.06em] uppercase select-none;
+  box-shadow: 0 4px 0 var(--edge);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), filter 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  &:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--edge);
+  }
+  &:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+  }
 }
 @utility btn-primary {
-  @apply btn bg-maroon text-white hover:bg-maroon-dark;
+  @apply btn bg-maroon text-white;
+  --edge: var(--cb-maroon-edge);
 }
 @utility btn-green {
-  @apply btn bg-green text-white hover:brightness-110;
-}
-@utility btn-ghost {
-  @apply btn border-2 border-line bg-white text-ink hover:border-maroon;
+  @apply btn bg-green text-white;
+  --edge: var(--cb-green-edge);
 }
 @utility btn-gold {
-  @apply btn bg-gold text-ink hover:brightness-105;
+  @apply btn bg-gold text-on-gold;
+  --edge: var(--cb-gold-edge);
 }
-@utility card {
-  @apply rounded-3xl border border-line bg-white p-5 shadow-[0_1px_0_rgba(0,0,0,0.03)];
+@utility btn-brown {
+  @apply btn bg-brown text-white;
+  --edge: var(--cb-brown-edge);
 }
-@utility input {
-  @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base outline-none focus:border-maroon;
+@utility btn-ghost {
+  @apply btn border-2 border-line bg-card text-ink;
+  --edge: var(--cb-line);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      @apply border-line-strong bg-raised;
+      filter: none;
+    }
+  }
 }
-@utility label {
-  @apply mb-1 block text-sm font-bold text-muted;
-}
-@utility chip {
-  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold;
+/* Quiet text button (e.g. "Not now") */
+@utility btn-text {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-extrabold tracking-[0.06em] text-maroon-ink uppercase;
+  transition: opacity 160ms var(--ease-out), transform 120ms var(--ease-out);
+  &:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { opacity: 0.75; }
+  }
 }
 
+/* Chunky 3D tiles and nodes: set --edge (and optionally --depth) inline and add data-press.
+   Interactive ones sink onto their edge when pressed. */
+[data-press] {
+  --depth: 4px;
+  box-shadow: 0 var(--depth) 0 var(--edge, var(--cb-line));
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button, label)[data-press]:hover:not(:disabled) { filter: brightness(1.05); }
+}
+:is(a, button, label)[data-press]:active:not(:disabled):not(:has(input:disabled)) {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--edge, var(--cb-line));
+}
+
+/* ───────── Surfaces ───────── */
+@utility card {
+  @apply rounded-[1.5rem] border border-line bg-card p-5;
+  box-shadow: var(--cb-shadow), var(--cb-highlight);
+}
+/* Interactive card: lifts on hover, presses on tap */
+@utility card-link {
+  @apply card block;
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  &:active { transform: scale(0.985); }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--cb-shadow-lift), var(--cb-highlight);
+      @apply border-line-strong;
+    }
+  }
+}
+/* Double-bezel shell for featured panels (outer tray + inner card) */
+@utility shell {
+  @apply rounded-[2rem] border border-line bg-raised p-1.5;
+}
+@utility shell-core {
+  @apply rounded-[calc(2rem-0.375rem)] bg-card p-6;
+  box-shadow: var(--cb-shadow), var(--cb-highlight);
+}
+
+/* ───────── Form controls ───────── */
+@utility input {
+  @apply min-h-12 w-full rounded-2xl border-2 border-line bg-raised px-4 py-3 text-base text-ink outline-none placeholder:text-muted/80;
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  &:focus {
+    @apply border-maroon-ink bg-card;
+    box-shadow: 0 0 0 4px var(--cb-maroon-soft);
+  }
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-extrabold text-muted;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold;
+}
+/* Small uppercase label above headings */
+@utility eyebrow {
+  @apply text-xs font-extrabold tracking-[0.14em] text-muted uppercase;
+}
+
+/* ───────── Motion ───────── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
 @keyframes panda-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }
@@ -89,15 +285,37 @@ body {
   0%, 100% { transform: scaleY(0.4); }
   50% { transform: scaleY(1); }
 }
+@utility animate-rise {
+  animation: rise 320ms var(--ease-out) both;
+}
+@utility animate-pop {
+  animation: pop 320ms var(--ease-spring) both;
+}
+/* Stagger children: add .stagger to a list; children rise one after another */
+@utility stagger {
+  & > * { animation: rise 320ms var(--ease-out) both; }
+  & > *:nth-child(2) { animation-delay: 40ms; }
+  & > *:nth-child(3) { animation-delay: 80ms; }
+  & > *:nth-child(4) { animation-delay: 120ms; }
+  & > *:nth-child(5) { animation-delay: 160ms; }
+  & > *:nth-child(6) { animation-delay: 200ms; }
+  & > *:nth-child(n + 7) { animation-delay: 240ms; }
+}
 .panda-bob { animation: panda-bob 3.2s ease-in-out infinite; }
 .panda-eye { animation: panda-blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
 .panda-mouth-talk { animation: panda-talk 0.28s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 
+/* Reduced motion: keep gentle fades (they help comprehension), remove movement. */
 @media (prefers-reduced-motion: reduce) {
+  @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
   .panda-bob, .panda-eye, .panda-mouth-talk { animation: none; }
+  *, *::before, *::after {
+    transition-property: opacity, color, background-color, border-color !important;
+  }
 }
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white; }
+  body { background: white; color: black; }
 }

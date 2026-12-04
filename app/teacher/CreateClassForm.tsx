@@ -21,7 +21,7 @@ export function CreateClassForm({
     <form action={action} className="mt-3 space-y-3">
       <div>
         <label className="label" htmlFor="name">Class name</label>
-        <input id="name" name="name" className="input" placeholder="e.g. Primary 4 Maths" required />
+        <input id="name" name="name" className="input" placeholder="e.g. Primary 4 Maths…" required />
       </div>
       <div>
         <label className="label" htmlFor="country_code">Curriculum framework</label>
@@ -44,7 +44,7 @@ export function CreateClassForm({
           </select>
         </div>
       </div>
-      {state?.error && <p role="alert" className="text-sm font-bold text-maroon">{state.error}</p>}
+      {state?.error && <p role="alert" className="text-sm font-bold text-maroon-ink">{state.error}</p>}
       <button className="btn-primary w-full" disabled={pending}>{pending ? "Creating…" : "Create class & get code"}</button>
     </form>
   );

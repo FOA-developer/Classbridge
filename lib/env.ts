@@ -11,3 +11,10 @@ export function hasServiceRole(): boolean {
 export function hasAI(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
+
+/** Founder/admin accounts, by email (comma-separated ADMIN_EMAILS in .env.local). Server-only. */
+export function isAdminEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const list = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return list.includes(email.toLowerCase());
+}

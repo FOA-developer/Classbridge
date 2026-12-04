@@ -16,7 +16,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7a1f2b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf7f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#15110f" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -26,12 +29,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body className={`${nunito.variable} min-h-dvh antialiased`}>
         {!hasSupabase && (
-          <div className="bg-gold-soft px-4 py-2 text-center text-sm font-semibold text-brown">
+          <div className="bg-gold-soft px-4 py-2 text-center text-sm font-semibold text-brown-ink">
             Setup needed: add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local (see README).
           </div>
         )}
+        <a href="#content" className="skip-link btn-primary min-h-11 px-4 py-2 text-xs">Skip to content</a>
         <ConnectionStatus />
-        {children}
+        <div id="content" tabIndex={-1} className="outline-none">{children}</div>
       </body>
     </html>
   );

@@ -7,8 +7,8 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const { role, plan } = await searchParams;
   return (
     <>
-      <h1 className="mb-1 text-2xl font-black">Create your ClassBridge account</h1>
-      <p className="mb-5 text-sm text-muted">Parents and guardians create a family account. Teachers create a teacher account.</p>
+      <h1 className="text-center text-[1.75rem] leading-tight font-black">Create your ClassBridge account</h1>
+      <p className="mt-1 mb-7 text-center text-muted">Parents and guardians create a family account. Teachers create a teacher account.</p>
       <SignUpForm initialRole={role === "teacher" ? "teacher" : "parent"} plan={plan} />
     </>
   );

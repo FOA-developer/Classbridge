@@ -1,3 +1,4 @@
+import { Flask } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -21,8 +22,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     <>
       <SiteHeader />
       <main className="mx-auto max-w-lg px-4 py-10">
-        <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-3 text-sm font-bold text-brown">
-          🧪 Simulated checkout. This is a prototype, and no real payment is taken. A real payment provider will replace this step.
+        <div className="mb-4 rounded-2xl bg-gold-soft px-4 py-3 text-sm font-bold text-brown-ink">
+          <Flask size={18} weight="fill" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Simulated checkout. This is a prototype, and no real payment is taken. A real payment provider will replace this step.
         </div>
         <div className="card">
           <h1 className="text-2xl font-black">Checkout</h1>

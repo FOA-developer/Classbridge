@@ -5,7 +5,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { entitlementsFor, subscriptionTier, type Entitlements, type Tier } from "@/lib/entitlements";
 import { verifyUnlock } from "@/lib/pin";
-import { hasSupabase } from "@/lib/env";
+import { hasSupabase, isAdminEmail } from "@/lib/env";
 
 export const CHILD_COOKIE = "cb_child";
 export const UNLOCK_COOKIE = "cb_parent_unlock";
@@ -18,6 +18,7 @@ export type Account = {
   country_code: string | null;
   ui_language: string | null;
   parent_pin_hash: string | null;
+  school_name?: string | null;
 };
 
 export type Subscription = {
@@ -73,6 +74,14 @@ export async function requireSession(): Promise<SessionContext & { account: Acco
   if (!s) redirect("/login");
   if (!s.account) redirect("/onboarding");
   return s as SessionContext & { account: Account };
+}
+
+/** Founder/admin view. Admins are identified by email (ADMIN_EMAILS); they don't need a parent/teacher account. */
+export async function requireAdmin() {
+  const s = await getSession();
+  if (!s) redirect("/login?next=/admin");
+  if (!isAdminEmail(s.email)) redirect("/");
+  return s;
 }
 
 export async function requireParent() {

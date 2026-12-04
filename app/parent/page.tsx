@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getChildren, requireParentUnlocked } from "@/lib/session";
 import { getProgress, relativeTime } from "@/lib/data/progress";
-import { SiteHeader } from "@/components/SiteHeader";
 import { currentPlan } from "@/lib/entitlements";
+import { PandaFace } from "@/components/panda/Panda";
+import { ArrowRight, ArrowsClockwise, Bell, CheckCircle, LockSimple, Plus, Star } from "@phosphor-icons/react/dist/ssr";
 import { lockParentAreaAction, markNotificationsReadAction } from "./actions";
 
 export const metadata: Metadata = { title: "Parent dashboard" };
@@ -24,21 +25,20 @@ export default async function ParentDashboard() {
 
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-black">Hello, {s.account.display_name}</h1>
+            <h1 className="text-[2rem] leading-tight font-black">Hello, {s.account.display_name}</h1>
             <p className="text-muted">Here&apos;s how your children are getting on.</p>
           </div>
           <div className="flex gap-2">
-            <Link href="/profiles/new" className="btn-green px-4 py-2 text-sm">+ Add child</Link>
-            <form action={lockParentAreaAction}><button className="btn-ghost px-4 py-2 text-sm">🔒 Lock & go to profiles</button></form>
+            <Link href="/profiles/new" className="btn-green min-h-11 px-4 py-2 text-xs"><Plus size={18} weight="bold" aria-hidden /> Add child</Link>
+            <form action={lockParentAreaAction}><button className="btn-ghost min-h-11 px-4 py-2 text-xs"><LockSimple size={18} weight="bold" aria-hidden /> Lock &amp; switch to child</button></form>
           </div>
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
-          <section aria-labelledby="kids" className="space-y-4">
+        <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <section aria-labelledby="kids" className="stagger space-y-4">
             <h2 id="kids" className="sr-only">Children</h2>
             {children.length === 0 && (
               <div className="card text-center">
@@ -49,16 +49,16 @@ export default async function ParentDashboard() {
             {children.map((c) => {
               const p = progress.get(c.id)!;
               return (
-                <Link key={c.id} href={`/parent/child/${c.id}`} className="card block transition hover:border-maroon">
+                <Link key={c.id} href={`/parent/child/${c.id}`} className="card-link group p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-maroon-soft text-xl font-black text-maroon">{c.display_name[0]}</span>
+                      <span className="grid h-14 w-14 place-items-center rounded-full bg-maroon-soft"><PandaFace size={44} mood="happy" grounded={false} /></span>
                       <div>
-                        <div className="text-xl font-extrabold">{c.display_name}</div>
+                        <div className="text-xl font-black">{c.display_name}</div>
                         <div className="text-sm text-muted">{levelName.get(c.level_id)} · learns in {langName.get(c.language_code)} · active {relativeTime(p.lastActive).toLowerCase()}</div>
                       </div>
                     </div>
-                    <span className="text-sm font-bold text-maroon">View progress →</span>
+                    <span className="flex items-center gap-1 text-xs font-extrabold tracking-[0.08em] text-maroon-ink uppercase">View progress <ArrowRight size={16} weight="bold" className="transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden /></span>
                   </div>
                   <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <Stat label="Quizzes this week" value={String(p.quizzesThisWeek)} />
@@ -66,13 +66,14 @@ export default async function ParentDashboard() {
                     <Stat label="Topics mastered" value={String(p.masteredCount)} />
                   </dl>
                   {p.needsPractice.length > 0 ? (
-                    <p className="mt-3 rounded-2xl bg-gold-soft px-3 py-2 text-sm text-brown">
-                      <strong>Needs more practice:</strong> {p.needsPractice.slice(0, 3).map((n) => n.topic).join(", ")}
+                    <p className="mt-4 flex items-start gap-2 rounded-2xl bg-gold-soft px-4 py-3 text-sm text-gold-ink">
+                      <ArrowsClockwise size={18} weight="bold" className="mt-px shrink-0" aria-hidden />
+                      <span><strong>Needs more practice:</strong> {p.needsPractice.slice(0, 3).map((n) => n.topic).join(", ")}</span>
                     </p>
                   ) : p.attempts.length > 0 ? (
-                    <p className="mt-3 rounded-2xl bg-green-soft px-3 py-2 text-sm text-green"><strong>On track</strong>, with no topics needing extra practice right now.</p>
+                    <p className="mt-4 flex items-center gap-2 rounded-2xl bg-green-soft px-4 py-3 text-sm text-green-ink"><CheckCircle size={18} weight="fill" aria-hidden /><span><strong>On track</strong>, with no topics needing extra practice right now.</span></p>
                   ) : (
-                    <p className="mt-3 text-sm text-muted">No activity yet. Encourage {c.display_name} to try a first lesson!</p>
+                    <p className="mt-4 text-sm text-muted">No activity yet. Encourage {c.display_name} to try a first lesson!</p>
                   )}
                 </Link>
               );
@@ -82,17 +83,18 @@ export default async function ParentDashboard() {
           <aside className="space-y-4">
             <section className="card" aria-labelledby="updates">
               <div className="flex items-center justify-between">
-                <h2 id="updates" className="text-lg font-extrabold">
-                  Learning updates {unread > 0 && <span className="chip ml-1 bg-maroon text-white">{unread} new</span>}
+                <h2 id="updates" className="flex items-center gap-2 text-lg font-black">
+                  <Bell size={22} weight="duotone" className="text-maroon-ink" aria-hidden /> Learning updates {unread > 0 && <span className="chip bg-maroon text-white">{unread} new</span>}
                 </h2>
                 {unread > 0 && (
-                  <form action={markNotificationsReadAction}><button className="text-xs font-bold text-maroon">Mark all read</button></form>
+                  <form action={markNotificationsReadAction}><button className="btn-text min-h-9 px-2 text-[11px]">Mark all read</button></form>
                 )}
               </div>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-4 space-y-2">
                 {(notifications ?? []).length === 0 && <li className="text-sm text-muted">Updates appear here when your children complete activities.</li>}
                 {(notifications ?? []).map((n) => (
-                  <li key={n.id} className={`rounded-2xl px-3 py-2 text-sm ${n.read_at ? "bg-paper" : "bg-maroon-soft"}`}>
+                  <li key={n.id} className={`relative rounded-2xl py-2.5 pr-3 pl-6 text-sm ${n.read_at ? "bg-raised" : "bg-maroon-soft"}`}>
+                    {!n.read_at && <span className="absolute top-4 left-2.5 h-2 w-2 rounded-full bg-maroon-ink" aria-label="New" />}
                     <div className="font-bold">{n.title}</div>
                     <div className="text-muted">{n.body} · {relativeTime(n.created_at)}</div>
                   </li>
@@ -100,14 +102,14 @@ export default async function ParentDashboard() {
               </ul>
             </section>
             <section className="card">
-              <h2 className="text-lg font-extrabold">Subscription</h2>
-              <p className="mt-1 text-sm">
-                <strong>{plan.name} plan</strong>
+              <h2 className="eyebrow">Your plan</h2>
+              <p className="mt-2 text-sm">
+                <strong className="text-xl font-black">{plan.name}</strong>
                 {s.tier === "premium" && s.subscription && <> · until {new Date(s.subscription.current_period_end).toLocaleDateString()}</>}
               </p>
               <p className="text-xs text-muted">{children.length}/{plan.max_children} child profile{plan.max_children > 1 ? "s" : ""} used</p>
-              <Link href="/subscribe" className={`${s.tier === "free" ? "btn-gold" : "btn-ghost"} mt-3 w-full px-4 py-2 text-sm`}>
-                {s.tier === "free" ? "⭐ Upgrade to Individual or Family" : "Manage plan"}
+              <Link href="/subscribe" className={`${s.tier === "free" ? "btn-gold" : "btn-ghost"} mt-4 w-full`}>
+                {s.tier === "free" ? <><Star size={18} weight="fill" aria-hidden /> Upgrade</> : "Manage plan"}
               </Link>
             </section>
           </aside>
@@ -119,9 +121,9 @@ export default async function ParentDashboard() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col-reverse rounded-2xl bg-paper px-2 py-3">
+    <div className="flex flex-col-reverse rounded-2xl bg-raised px-3 py-3">
       <dt className="text-xs font-bold text-muted">{label}</dt>
-      <dd className="text-2xl font-black">{value}</dd>
+      <dd className="text-2xl font-black tabular-nums">{value}</dd>
     </div>
   );
 }

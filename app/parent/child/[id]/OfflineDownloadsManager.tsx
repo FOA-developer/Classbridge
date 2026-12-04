@@ -1,5 +1,6 @@
 "use client";
 
+import { WifiHigh } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { offlineStorageSummary, removeDownloads } from "@/lib/offline/downloads";
 import { pendingCount } from "@/lib/offline/sync";
@@ -17,7 +18,7 @@ export function OfflineDownloadsManager({ childId, childName }: { childId: strin
 
   return (
     <section className="card">
-      <h2 className="text-lg font-extrabold">📶 Offline on this device</h2>
+      <h2 className="text-lg font-black"><WifiHigh size={18} weight="bold" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Offline on this device</h2>
       {summary === null ? (
         <p className="text-sm text-muted">Checking…</p>
       ) : (
@@ -25,10 +26,10 @@ export function OfflineDownloadsManager({ childId, childName }: { childId: strin
           <p className="mt-1 text-sm">
             {summary.count} lesson{summary.count === 1 ? "" : "s"} saved for {childName} ({Math.max(1, Math.round(summary.bytes / 1024))} KB).
           </p>
-          {pending > 0 && <p className="text-sm font-bold text-brown">{pending} activit{pending === 1 ? "y" : "ies"} waiting to sync.</p>}
+          {pending > 0 && <p className="text-sm font-bold text-brown-ink">{pending} activit{pending === 1 ? "y" : "ies"} waiting to sync.</p>}
           {summary.count > 0 && (
             <button
-              className="mt-2 text-sm font-bold text-maroon"
+              className="mt-2 text-sm font-bold text-maroon-ink"
               onClick={async () => {
                 await removeDownloads(childId);
                 refresh();

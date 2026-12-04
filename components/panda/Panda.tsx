@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SpeakerHigh } from "@phosphor-icons/react";
 
 export type PandaMood = "idle" | "happy" | "thinking" | "encourage" | "offline";
 
 /** The ClassBridge panda study buddy. Gentle animation only (respects reduced-motion). */
-export function PandaFace({ mood = "idle", size = 96, talking = false }: { mood?: PandaMood; size?: number; talking?: boolean }) {
+export function PandaFace({ mood = "idle", size = 96, talking = false, grounded = true }: { mood?: PandaMood; size?: number; talking?: boolean; grounded?: boolean }) {
   const mouth =
     mood === "happy" ? "M42 62q8 8 16 0" : mood === "thinking" ? "M44 64h12" : mood === "offline" ? "M44 65q6-4 12 0" : "M43 62q7 5 14 0";
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" className="panda-bob shrink-0" aria-hidden="true">
+    <span className="relative inline-flex shrink-0 flex-col items-center" style={{ width: size }} aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 100 100" className="panda-bob relative z-[1]">
       {/* ears */}
       <circle cx="22" cy="24" r="13" fill="#1b1b1b" />
       <circle cx="78" cy="24" r="13" fill="#1b1b1b" />
@@ -39,8 +41,16 @@ export function PandaFace({ mood = "idle", size = 96, talking = false }: { mood?
       )}
       {/* little gold scarf — brand accent */}
       <path d="M26 82q24 10 48 0" fill="none" stroke="var(--cb-gold)" strokeWidth="5" strokeLinecap="round" />
-      {mood === "thinking" && <text x="80" y="14" fontSize="16">💭</text>}
+      {mood === "thinking" && (
+        <g fill="var(--cb-card)" stroke="#1b1b1b" strokeWidth="1.5">
+          <circle cx="86" cy="12" r="7" />
+          <circle cx="78" cy="24" r="2.5" />
+        </g>
+      )}
     </svg>
+    {/* ground shadow, so the panda stands on the page */}
+    {grounded && <span className="-mt-[10%] h-[14%] w-[70%] rounded-[50%] bg-ink/10" />}
+    </span>
   );
 }
 
@@ -99,17 +109,17 @@ export function PandaBuddy({
   return (
     <div className={`flex items-end gap-3 ${compact ? "" : "py-1"}`}>
       <PandaFace mood={mood} size={size} talking={talking} />
-      <div className="relative mb-3 max-w-md rounded-3xl rounded-bl-md border-2 border-line bg-white px-4 py-3 shadow-sm" aria-live="polite">
-        {name && <div className="text-xs font-extrabold uppercase tracking-wide text-green">{name}</div>}
-        <p className="text-base leading-snug">{message}</p>
+      <div className="animate-pop relative mb-6 max-w-md rounded-3xl rounded-bl-md border-2 border-line bg-card px-4 py-3 shadow-[var(--cb-shadow)]" aria-live="polite">
+        {name && <div className="eyebrow text-green-ink">{name}</div>}
+        <p className="text-base leading-snug font-semibold">{message}</p>
         {voice && (
           <button
             type="button"
             onClick={speak}
-            className="mt-1 text-sm font-bold text-maroon underline-offset-2 hover:underline"
+            className="btn-text -ml-3 mt-1 min-h-9"
             aria-label="Listen"
           >
-            🔊 Listen
+            <SpeakerHigh size={18} weight="fill" aria-hidden /> Listen
           </button>
         )}
       </div>

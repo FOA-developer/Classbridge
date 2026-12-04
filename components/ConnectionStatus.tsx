@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle, WifiSlash } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { flushOutbox } from "@/lib/offline/sync";
 
@@ -38,15 +39,15 @@ export function ConnectionStatus() {
   if (!online) {
     return (
       <div role="status" className="no-print sticky top-0 z-50 flex items-center justify-center gap-2 bg-brown px-4 py-2 text-sm font-bold text-white">
-        <span className="inline-block h-2 w-2 rounded-full bg-gold" /> You&apos;re offline — saved lessons still work.{" "}
-        <a href="/offline" className="underline">Open offline learning</a>
+        <WifiSlash size={18} weight="bold" aria-hidden /> You&apos;re offline. Saved lessons still work.{" "}
+        <a href="/offline" className="underline underline-offset-2">Open offline learning</a>
       </div>
     );
   }
   if (synced) {
     return (
-      <div role="status" className="no-print sticky top-0 z-50 bg-green px-4 py-2 text-center text-sm font-bold text-white">
-        Back online — synced {synced} saved {synced === 1 ? "activity" : "activities"}.
+      <div role="status" className="no-print sticky top-0 z-50 flex items-center justify-center gap-2 bg-green px-4 py-2 text-center text-sm font-bold text-white">
+        <CheckCircle size={18} weight="fill" aria-hidden /> Back online. Synced {synced} saved {synced === 1 ? "activity" : "activities"}.
       </div>
     );
   }

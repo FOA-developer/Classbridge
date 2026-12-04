@@ -1,3 +1,4 @@
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTeacher } from "@/lib/session";
@@ -22,14 +23,14 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   })();
 
   return (
-    <main className="mx-auto max-w-5xl bg-white px-4 py-8 print:px-0">
+    <main className="mx-auto max-w-5xl bg-card px-4 py-8 print:px-0">
       <div className="no-print mb-4 flex justify-between">
-        <Link href={`/teacher/class/${cls.id}`} className="text-sm font-bold text-muted hover:text-maroon">← Back to class</Link>
+        <Link href={`/teacher/class/${cls.id}`} className="btn-text -ml-3"><ArrowLeft size={18} weight="bold" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Back to class</Link>
         <PrintButton />
       </div>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-maroon pb-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-maroon-ink pb-4">
         <div>
-          <h1 className="text-3xl font-black">Learning report · {cls.name}</h1>
+          <h1 className="text-[2rem] leading-tight font-black">Learning report · {cls.name}</h1>
           <p className="text-muted">{cls.levelName} · {cls.subjectName} · {cls.curriculumName} · generated {new Date().toLocaleDateString()}</p>
         </div>
         <Logo />
@@ -50,7 +51,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-extrabold">Topic overview</h2>
+        <h2 className="text-xl font-black">Topic overview</h2>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-brown-soft">
@@ -66,7 +67,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
                   {learners.map((l) => {
                     const m = l.progress.mastery.find((x) => x.topic_id === tp.id);
                     return (
-                      <td key={l.id} className={`px-2 py-2 ${m?.status === "needs_practice" ? "bg-gold-soft font-bold text-brown" : m?.status === "mastered" ? "text-green" : ""}`}>
+                      <td key={l.id} className={`px-2 py-2 ${m?.status === "needs_practice" ? "bg-gold-soft font-bold text-brown-ink" : m?.status === "mastered" ? "text-green-ink" : ""}`}>
                         {m ? `${STATUS_LABEL[m.status]} (${Math.round(m.score * 100)}%)` : "—"}
                       </td>
                     );
@@ -84,15 +85,15 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
         {learners.map((l) => (
           <div key={l.id} className="break-inside-avoid rounded-2xl border border-line p-4">
-            <h3 className="text-lg font-extrabold">{l.display_name}</h3>
+            <h3 className="text-lg font-black">{l.display_name}</h3>
             <p className="text-sm text-muted">
               Last active {relativeTime(l.progress.lastActive).toLowerCase()} · {l.progress.attempts.length} quizzes · average{" "}
               {l.progress.averagePct === null ? "—" : `${l.progress.averagePct}%`}
             </p>
             {l.progress.needsPractice.length > 0 ? (
-              <p className="mt-2 text-sm"><strong className="text-brown">Needs support:</strong> {l.progress.needsPractice.map((n) => n.topic).join(", ")}</p>
+              <p className="mt-2 text-sm"><strong className="text-brown-ink">Needs support:</strong> {l.progress.needsPractice.map((n) => n.topic).join(", ")}</p>
             ) : (
-              <p className="mt-2 text-sm text-green">No topics flagged.</p>
+              <p className="mt-2 text-sm text-green-ink">No topics flagged.</p>
             )}
           </div>
         ))}

@@ -99,7 +99,7 @@ async function seedCurricula() {
   console.log(`✓ sample lessons: ${lessons.length}`);
 }
 
-async function ensureUser(email: string, password: string, role: "parent" | "teacher", display_name: string) {
+async function ensureAuthUser(email: string, password: string) {
   const list = await db.auth.admin.listUsers({ perPage: 1000 });
   let user = list.data.users.find((u) => u.email === email);
   if (!user) {
@@ -107,13 +107,60 @@ async function ensureUser(email: string, password: string, role: "parent" | "tea
     if (created.error) throw created.error;
     user = created.data.user;
   }
-  await must("account", db.from("accounts").upsert({ id: user!.id, role, display_name, country_code: "NG", ui_language: "en" }));
   return user!.id;
+}
+
+async function ensureUser(email: string, password: string, role: "parent" | "teacher", display_name: string, school_name: string | null = null) {
+  const id = await ensureAuthUser(email, password);
+  await must("account", db.from("accounts").upsert({ id, role, display_name, country_code: "NG", ui_language: "en", school_name }));
+  return id;
+}
+
+type DemoTopic = { title: string; term: number; objectives: string[]; lesson_text?: string };
+
+/** A published teacher curriculum (re-created for a clean demo). */
+async function publishCurriculum(
+  owner: { id: string; name: string; school: string },
+  c: { title: string; description: string; level_id: string; subject_id: string; class_id?: string },
+  topics: DemoTopic[],
+) {
+  const cur = (await must(
+    "curriculum",
+    db
+      .from("curricula")
+      .insert({ owner_id: owner.id, class_id: c.class_id ?? null, title: c.title, description: c.description, author_name: owner.name, school_name: owner.school, country_code: "NG", level_id: c.level_id, subject_id: c.subject_id })
+      .select("id")
+      .single(),
+  )) as { id: string };
+  await must(
+    "curriculum topics",
+    db.from("curriculum_topics").insert(
+      topics.map((tp, i) => ({
+        country_code: "NG", subject_id: c.subject_id, level_id: c.level_id, term: tp.term, title: tp.title, objectives: tp.objectives,
+        lesson_text: tp.lesson_text ?? null, sort: 200 + i, source: "teacher", review_status: "approved", class_id: c.class_id ?? null, curriculum_id: cur.id,
+      })),
+    ),
+  );
+  return cur.id;
+}
+
+/** A small text worksheet so the demo has a real downloadable file. */
+async function uploadDemoFile(ownerId: string, curriculumId: string, title: string, fileName: string, lines: string[]) {
+  const body = lines.join("\n");
+  const path = `${ownerId}/${curriculumId}/demo-${fileName}`;
+  const up = await db.storage.from("materials").upload(path, new Blob([body], { type: "text/plain" }), { contentType: "text/plain", upsert: true });
+  if (up.error) {
+    console.warn(`  (skipped demo file: ${up.error.message}. Run 0004_curricula_materials.sql to create the storage bucket.)`);
+    return;
+  }
+  await must("material", db.from("materials").insert({ owner_id: ownerId, curriculum_id: curriculumId, title, file_path: path, file_name: fileName, mime_type: "text/plain", size_bytes: body.length }));
 }
 
 async function seedDemo() {
   const parentId = await ensureUser("parent@classbridge.demo", "ClassBridge2026!", "parent", "Mrs. Okafor");
-  const teacherId = await ensureUser("teacher@classbridge.demo", "ClassBridge2026!", "teacher", "Mr. Bello");
+  const teacherId = await ensureUser("teacher@classbridge.demo", "ClassBridge2026!", "teacher", "Mr. Bello", "Unity Primary School, Lagos");
+  const teacher2Id = await ensureUser("teacher2@classbridge.demo", "ClassBridge2026!", "teacher", "Mrs. Adeyemi", "Bright Future Academy, Abuja");
+  await ensureAuthUser("admin@classbridge.demo", "ClassBridge2026!"); // founder/admin view (listed in ADMIN_EMAILS)
 
   await must("pin", db.from("accounts").update({ parent_pin_hash: hashPin("1234") }).eq("id", parentId));
   const end = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
@@ -150,12 +197,62 @@ async function seedDemo() {
       .single(),
   )) as { id: string };
   await must("members", db.from("class_members").insert([{ class_id: cls.id, child_id: ada.id }, { class_id: cls.id, child_id: musa.id }]));
+
+  // Mr. Bello's school is on the School plan, so his learners get full access and are pointed to his page.
   await must(
-    "teacher topics",
-    db.from("curriculum_topics").insert([
-      { country_code: "NG", subject_id: "math", level_id: "NG-P4", term: 1, title: "Word problems with fractions", objectives: ["Solve simple word problems involving fractions of quantities"], sort: 50, source: "teacher", class_id: cls.id },
-    ]),
+    "school subscription",
+    db.from("subscriptions").upsert(
+      { account_id: teacherId, plan_code: "school", status: "active", currency: "NGN", amount: 20000, current_period_end: end, provider: "simulated", provider_ref: "demo" },
+      { onConflict: "account_id" },
+    ),
   );
+
+  // Published curricula + materials (visible to every user)
+  await db.from("curricula").delete().in("owner_id", [teacherId, teacher2Id]);
+  const belloCur = await publishCurriculum(
+    { id: teacherId, name: "Mr. Bello", school: "Unity Primary School, Lagos" },
+    { title: "Primary 4 Maths: Unity Primary scheme of work", description: "First-term maths for our Primary 4 classes, with worked examples from Lagos markets.", level_id: "NG-P4", subject_id: "math", class_id: cls.id },
+    [
+      {
+        title: "Word problems with fractions", term: 1, objectives: ["Solve simple word problems involving fractions of quantities"],
+        lesson_text: [
+          "A fraction is part of a whole.",
+          "",
+          "Example: Mama buys 12 oranges at Balogun market. She gives 1/4 of them to her neighbour. How many does she give?",
+          "Step 1: Divide 12 into 4 equal groups: 12 ÷ 4 = 3.",
+          "Step 2: One group is 1/4, so she gives 3 oranges.",
+          "",
+          "Try: Tunde has 20 sweets and eats 1/5 of them. How many does he eat? (Answer: 4)",
+        ].join("\n"),
+      },
+      {
+        title: "Naira and kobo: shopping maths", term: 1, objectives: ["Add and subtract amounts of money", "Work out change"],
+        lesson_text: "100 kobo make 1 naira.\n\nExample: A pencil costs ₦150 and an eraser costs ₦80. Together they cost ₦230. If you pay with ₦500, your change is ₦500 − ₦230 = ₦270.",
+      },
+      { title: "Measuring length in metres and centimetres", term: 2, objectives: ["Convert between metres and centimetres"] },
+    ],
+  );
+  await uploadDemoFile(teacherId, belloCur, "Fractions worksheet (Term 1)", "fractions-worksheet.txt", [
+    "Unity Primary School: Primary 4 Fractions worksheet",
+    "",
+    "1. What is 1/2 of 10?",
+    "2. What is 1/4 of 8?",
+    "3. Amaka has 15 mangoes and gives away 1/3. How many does she give away?",
+    "4. Colour 3/4 of a shape with 4 equal parts.",
+  ]);
+
+  const adeyemiCur = await publishCurriculum(
+    { id: teacher2Id, name: "Mrs. Adeyemi", school: "Bright Future Academy, Abuja" },
+    { title: "Primary 4 English: Reading for fun", description: "Short reading lessons with Nigerian stories, for any Primary 4 learner.", level_id: "NG-P4", subject_id: "english" },
+    [
+      {
+        title: "Reading a short story: The clever tortoise", term: 1, objectives: ["Read a short story", "Answer questions about the main character"],
+        lesson_text: "Once upon a time, Tortoise wanted to join the birds at a feast in the sky. Each bird lent him a feather so he could fly...\n\nQuestions: Who wanted to go to the feast? How did Tortoise get to the sky? Was Tortoise kind or clever?",
+      },
+      { title: "Describing words in stories", term: 1, objectives: ["Find adjectives in a story", "Use adjectives to describe people and places"] },
+    ],
+  );
+  await uploadDemoFile(teacher2Id, adeyemiCur, "Reading log", "reading-log.txt", ["Bright Future Academy reading log", "", "Date | Story | Pages | My favourite part"]);
 
   // Progress history
   const { data: topics } = await db.from("curriculum_topics").select("id, title, seed_key").eq("level_id", "NG-P4").eq("source", "seed");
@@ -204,7 +301,9 @@ async function seedDemo() {
 
   console.log("✓ demo data");
   console.log("  Parent:  parent@classbridge.demo / ClassBridge2026!  (parent PIN 1234)");
-  console.log("  Teacher: teacher@classbridge.demo / ClassBridge2026!  (class join code P4MATH)");
+  console.log("  Teacher: teacher@classbridge.demo / ClassBridge2026!  (class join code P4MATH, School plan)");
+  console.log("  Teacher: teacher2@classbridge.demo / ClassBridge2026!  (published English curriculum)");
+  console.log("  Admin:   admin@classbridge.demo / ClassBridge2026!  (must be listed in ADMIN_EMAILS in .env.local)");
 }
 
 (async () => {

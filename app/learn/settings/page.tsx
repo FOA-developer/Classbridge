@@ -1,3 +1,4 @@
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { requireActiveChild } from "@/lib/session";
 import { getRefData } from "@/lib/data/learning";
@@ -11,9 +12,9 @@ export default async function LearnerSettings({ searchParams }: { searchParams: 
   const ref = await getRefData(s.supabase);
   return (
     <div className="mx-auto max-w-xl">
-      <Link href="/learn" className="text-sm font-bold text-muted hover:text-maroon">← {t("back")}</Link>
-      <h1 className="mt-2 text-3xl font-black">{t("settings")}</h1>
-      {error && <p role="alert" className="mt-3 rounded-2xl bg-maroon-soft px-4 py-3 font-bold text-maroon">Please check your choices and try again.</p>}
+      <Link href="/learn" className="btn-text -ml-3"><ArrowLeft size={18} weight="bold" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}{t("back")}</Link>
+      <h1 className="mt-2 text-[2rem] font-black">{t("settings")}</h1>
+      {error && <p role="alert" className="mt-3 rounded-2xl bg-maroon-soft px-4 py-3 font-bold text-maroon-ink">Please check your choices and try again.</p>}
       <SettingsForm
         child={{ language_code: child.language_code, country_code: child.country_code, level_id: child.level_id }}
         countries={ref.countries}

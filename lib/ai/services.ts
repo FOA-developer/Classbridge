@@ -40,8 +40,19 @@ const AiLessonSchema = z.object({
   quiz: z.array(z.object({ question: z.string(), choices: z.array(z.string()), answer: z.number().int(), explanation: z.string() })),
 });
 
+/** A teacher's own written lesson becomes the source the AI lesson is built from. */
+function teacherBlock(text: string | null | undefined): string {
+  if (!text?.trim()) return "";
+  return `
+The learner's teacher wrote this lesson. Base the lesson and quiz on it, keeping the teacher's facts and examples (translate them if needed):
+<teacher_lesson>
+${text.trim().slice(0, 8000)}
+</teacher_lesson>
+`;
+}
+
 export async function generateLesson(
-  topic: { title: string; objectives: string[]; subjectName: string },
+  topic: { title: string; objectives: string[]; subjectName: string; teacherText?: string | null },
   ctx: LearnerContext,
 ): Promise<LessonContent> {
   const ai = getAI();
@@ -53,7 +64,7 @@ Subject: ${topic.subjectName}
 Topic: ${topic.title}
 Learning objectives:
 ${topic.objectives.map((o) => `- ${o}`).join("\n") || "- (none given — use the usual objectives for this topic and level)"}
-
+${teacherBlock(topic.teacherText)}
 ${languageRule(ctx.languageName)}
 
 Lesson format:

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { CHILD_COOKIE, UNLOCK_COOKIE } from "@/lib/session";
-import { hasSupabase } from "@/lib/env";
+import { hasSupabase, isAdminEmail } from "@/lib/env";
 import { PLANS } from "@/lib/curriculum/seed-data";
 import { currencyForCountry } from "@/lib/money";
 
@@ -56,6 +56,7 @@ export async function signInAction(_: FormState, form: FormData): Promise<FormSt
   if (error) return { error: "Email or password is incorrect." };
 
   const { data: account } = await supabase.from("accounts").select("role").eq("id", data.user.id).maybeSingle();
+  if (isAdminEmail(data.user.email) && (!account || next.startsWith("/admin"))) redirect("/admin");
   if (!account) redirect("/onboarding");
   if (next.startsWith("/") && !next.startsWith("//")) redirect(next);
   redirect(account.role === "teacher" ? "/teacher" : "/profiles");

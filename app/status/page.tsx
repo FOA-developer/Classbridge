@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CheckCircle, XCircle } from "@phosphor-icons/react/dist/ssr";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { hasAI, hasServiceRole, hasSupabase } from "@/lib/env";
@@ -10,10 +11,10 @@ export const dynamic = "force-dynamic";
 type Status = "functional" | "simulated" | "development" | "needs-config";
 
 const BADGE: Record<Status, string> = {
-  functional: "bg-green-soft text-green",
-  simulated: "bg-gold-soft text-brown",
-  development: "bg-brown-soft text-brown",
-  "needs-config": "bg-maroon-soft text-maroon",
+  functional: "bg-green-soft text-green-ink",
+  simulated: "bg-gold-soft text-brown-ink",
+  development: "bg-brown-soft text-brown-ink",
+  "needs-config": "bg-maroon-soft text-maroon-ink",
 };
 const LABEL: Record<Status, string> = { functional: "Functional", simulated: "Simulated", development: "In development", "needs-config": "Needs configuration" };
 
@@ -43,6 +44,9 @@ export default function StatusPage() {
     { area: "Teachers", feature: "Teacher dashboard, class codes, assigned learners (FR13)", status: dbOr("functional"), note: "" },
     { area: "Teachers", feature: "Curriculum input: paste → topics (FR14)", status: dbOr("functional"), note: ai ? "AI organises pasted text" : "Line-by-line fallback (AI not configured)" },
     { area: "Teachers", feature: "Learning reports (printable)", status: dbOr("functional"), note: "" },
+    { area: "Teachers", feature: "Publish curricula, written lessons and files (PDF, images, documents) to all users", status: dbOr("functional"), note: "Live immediately; the admin can hide anything" },
+    { area: "Learning", feature: "Pick curricula: official + any teacher's; teacher & school directory", status: dbOr("functional"), note: "School-plan learners are pointed to their teacher's page" },
+    { area: "Admin", feature: "Founder view: users, profile counts, teachers, curricula, materials, moderation", status: dbOr("functional"), note: "Admins set by ADMIN_EMAILS" },
     { area: "Safety", feature: "Human review workflow for AI lessons and translations", status: "development", note: "Lessons are labelled AI-generated; full review tooling comes next" },
   ];
 
@@ -50,7 +54,7 @@ export default function StatusPage() {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="text-3xl font-black">Prototype status</h1>
+        <h1 className="text-[2rem] leading-tight font-black md:text-[2.5rem]">Prototype status</h1>
         <p className="mt-1 text-muted">What&apos;s functional, simulated or still in development (PRD §12.2).</p>
 
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -88,5 +92,5 @@ export default function StatusPage() {
 }
 
 function Env({ ok, label }: { ok: boolean; label: string }) {
-  return <span className={`chip px-3 py-1 ${ok ? "bg-green-soft text-green" : "bg-maroon-soft text-maroon"}`}>{ok ? "✓" : "✗"} {label}</span>;
+  return <span className={`chip px-3 py-1 ${ok ? "bg-green-soft text-green-ink" : "bg-maroon-soft text-maroon-ink"}`}>{ok ? <CheckCircle size={16} weight="fill" aria-hidden /> : <XCircle size={16} weight="fill" aria-hidden />} {label}</span>;
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { updateLearnerSettingsAction } from "../actions";
+import { CheckCircle, GlobeHemisphereEast, Translate } from "@phosphor-icons/react";
 
 type Props = {
   child: { language_code: string; country_code: string; level_id: string };
@@ -19,39 +20,50 @@ export function SettingsForm({ child, countries, levels, languages, labels }: Pr
   const currentIndex = Math.max(0, levels.filter((l) => l.country_code === child.country_code).findIndex((l) => l.id === child.level_id));
   const defaultLevel = country === child.country_code ? child.level_id : countryLevels[Math.min(currentIndex, countryLevels.length - 1)]?.id;
 
+  const tile = (on: boolean, disabled = false) =>
+    `relative flex min-h-14 flex-col justify-center rounded-2xl border-2 px-4 py-3 transition-[border-color,background-color,transform] duration-150 ease-out has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold ${
+      disabled ? "cursor-not-allowed border-line bg-raised text-muted" : on ? "cursor-pointer border-maroon-ink bg-maroon-soft text-maroon-ink active:scale-[0.98]" : "cursor-pointer border-line bg-card hover:border-line-strong active:scale-[0.98]"
+    }`;
+
   return (
-    <form action={updateLearnerSettingsAction} className="mt-6 space-y-6">
-      <fieldset className="card">
-        <legend className="px-1 text-lg font-extrabold">🗣️ {labels.chooseLanguage}</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <form action={updateLearnerSettingsAction} className="mt-8 space-y-10">
+      <fieldset>
+        <legend className="flex w-full items-center gap-2 border-b border-line pb-3 text-xl font-black">
+          <Translate size={24} weight="duotone" className="text-maroon-ink" aria-hidden /> {labels.chooseLanguage}
+        </legend>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {languages.map((l) => {
             const planned = l.status === "planned";
+            const on = lang === l.code;
             return (
-              <label
-                key={l.code}
-                className={`rounded-2xl border-2 px-3 py-3 text-center font-bold ${planned ? "cursor-not-allowed border-line bg-paper text-muted" : lang === l.code ? "cursor-pointer border-maroon bg-maroon-soft text-maroon" : "cursor-pointer border-line bg-white"}`}
-              >
-                <input type="radio" name="language_code" value={l.code} checked={lang === l.code} disabled={planned} onChange={() => setLang(l.code)} className="sr-only" />
-                {l.native_name}
-                <span className="block text-[10px] font-bold uppercase">{planned ? "coming soon" : l.status === "beta" ? labels.beta : ""}</span>
+              <label key={l.code} className={`${tile(on, planned)} text-center`} data-press style={planned ? undefined : ({ "--depth": "4px", "--edge": on ? "var(--cb-maroon-ink)" : "var(--cb-line)" } as React.CSSProperties)}>
+                <input type="radio" name="language_code" value={l.code} checked={on} disabled={planned} onChange={() => setLang(l.code)} className="sr-only" />
+                <span className="font-extrabold">{l.native_name}</span>
+                {(planned || l.status === "beta") && <span className="text-[11px] font-bold tracking-wide uppercase opacity-80">{planned ? "coming soon" : labels.beta}</span>}
               </label>
             );
           })}
         </div>
       </fieldset>
 
-      <fieldset className="card">
-        <legend className="px-1 text-lg font-extrabold">🌍 {labels.chooseRegion}</legend>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {countries.map((c) => (
-            <label key={c.code} className={`cursor-pointer rounded-2xl border-2 px-4 py-3 ${country === c.code ? "border-maroon bg-maroon-soft" : "border-line bg-white"}`}>
-              <input type="radio" name="country_code" value={c.code} checked={country === c.code} onChange={() => setCountry(c.code)} className="sr-only" />
-              <span className="block font-extrabold">{c.name}</span>
-              <span className="block text-xs text-muted">{c.curriculum_name}</span>
-            </label>
-          ))}
+      <fieldset>
+        <legend className="flex w-full items-center gap-2 border-b border-line pb-3 text-xl font-black">
+          <GlobeHemisphereEast size={24} weight="duotone" className="text-green-ink" aria-hidden /> {labels.chooseRegion}
+        </legend>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {countries.map((c) => {
+            const on = country === c.code;
+            return (
+              <label key={c.code} className={tile(on)} data-press style={{ "--depth": "4px", "--edge": on ? "var(--cb-maroon-ink)" : "var(--cb-line)" } as React.CSSProperties}>
+                <input type="radio" name="country_code" value={c.code} checked={on} onChange={() => setCountry(c.code)} className="sr-only" />
+                {on && <CheckCircle size={20} weight="fill" className="absolute top-3 right-3" aria-hidden />}
+                <span className="block pr-6 font-extrabold">{c.name}</span>
+                <span className={`block text-xs ${on ? "opacity-80" : "text-muted"}`}>{c.curriculum_name}</span>
+              </label>
+            );
+          })}
         </div>
-        <div className="mt-4">
+        <div className="mt-6">
           <label className="label" htmlFor="level_id">{labels.level}</label>
           <select id="level_id" name="level_id" className="input" key={country} defaultValue={defaultLevel}>
             {countryLevels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
@@ -59,7 +71,7 @@ export function SettingsForm({ child, countries, levels, languages, labels }: Pr
         </div>
       </fieldset>
 
-      <button className="btn-primary w-full text-lg">{labels.save}</button>
+      <button className="btn-primary w-full">{labels.save}</button>
     </form>
   );
 }

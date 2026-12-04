@@ -20,7 +20,7 @@ export default async function SubscribePage() {
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-10">
         {sub && paidPlan ? (
-          <div className={`card mb-8 flex flex-wrap items-center justify-between gap-4 ${active ? "border-green" : "border-maroon"}`}>
+          <div className={`card mb-8 flex flex-wrap items-center justify-between gap-4 ${active ? "border-green" : "border-maroon-ink"}`}>
             <div>
               <div className="text-sm font-bold text-muted">Your plan</div>
               <div className="text-2xl font-black">{paidPlan.name}</div>
@@ -28,7 +28,7 @@ export default async function SubscribePage() {
                 {active ? (
                   <>Active · renews or expires on <strong>{new Date(sub.current_period_end).toLocaleDateString()}</strong></>
                 ) : (
-                  <span className="font-bold text-maroon">
+                  <span className="font-bold text-maroon-ink">
                     Ended on {new Date(sub.current_period_end).toLocaleDateString()}. You&apos;re on the Free plan until you renew.
                   </span>
                 )}{" "}
@@ -43,7 +43,7 @@ export default async function SubscribePage() {
         ) : (
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-black">{teacher ? "School plan" : "You're on the Free plan"}</h1>
+              <h1 className="text-[2rem] leading-tight font-black md:text-[2.5rem]">{teacher ? "School plan" : "You're on the Free plan"}</h1>
               <p className="mt-1 text-muted">
                 {teacher
                   ? "ClassBridge is free for teachers. Add the School plan to give every learner in your classes full Premium access."

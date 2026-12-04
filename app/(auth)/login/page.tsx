@@ -7,8 +7,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next } = await searchParams;
   return (
     <>
-      <h1 className="mb-1 text-2xl font-black">Welcome back</h1>
-      <p className="mb-5 text-sm text-muted">Sign in to your family or teacher account.</p>
+      <h1 className="text-center text-[1.75rem] leading-tight font-black">Welcome back</h1>
+      <p className="mt-1 mb-7 text-center text-muted">Sign in to your family or teacher account.</p>
       <SignInForm next={next} />
     </>
   );

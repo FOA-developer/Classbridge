@@ -4,11 +4,22 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { completeOnboardingAction, signInAction, signUpAction, type FormState } from "./actions";
 import { COUNTRIES } from "@/lib/curriculum/seed-data";
+import { ChalkboardTeacher, CheckCircle, Circle, UsersThree, WarningCircle } from "@phosphor-icons/react";
 
 function Alert({ state }: { state: FormState }) {
   if (!state) return null;
-  if (state.error) return <p role="alert" className="rounded-2xl bg-maroon-soft px-4 py-3 text-sm font-bold text-maroon">{state.error}</p>;
-  if (state.message) return <p role="status" className="rounded-2xl bg-green-soft px-4 py-3 text-sm font-bold text-green">{state.message}</p>;
+  if (state.error)
+    return (
+      <p role="alert" className="animate-pop flex items-start gap-2 rounded-2xl bg-maroon-soft px-4 py-3 text-sm font-bold text-maroon-ink">
+        <WarningCircle size={20} weight="fill" className="mt-px shrink-0" aria-hidden /> {state.error}
+      </p>
+    );
+  if (state.message)
+    return (
+      <p role="status" className="animate-pop flex items-start gap-2 rounded-2xl bg-green-soft px-4 py-3 text-sm font-bold text-green-ink">
+        <CheckCircle size={20} weight="fill" className="mt-px shrink-0" aria-hidden /> {state.message}
+      </p>
+    );
   return null;
 }
 
@@ -16,13 +27,27 @@ function RolePicker({ role, setRole }: { role: string; setRole: (r: "parent" | "
   return (
     <fieldset>
       <legend className="label">I am a…</legend>
-      <div className="grid grid-cols-2 gap-2">
-        {(["parent", "teacher"] as const).map((r) => (
-          <label key={r} className={`cursor-pointer rounded-2xl border-2 p-3 text-center font-bold ${role === r ? "border-maroon bg-maroon-soft text-maroon" : "border-line bg-white"}`}>
-            <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />
-            {r === "parent" ? "👨‍👩‍👧 Parent / guardian" : "🧑🏾‍🏫 Teacher"}
-          </label>
-        ))}
+      <div className="grid grid-cols-2 gap-3">
+        {(["parent", "teacher"] as const).map((r) => {
+          const on = role === r;
+          const Ico = r === "parent" ? UsersThree : ChalkboardTeacher;
+          return (
+            <label
+              key={r}
+              className={`relative flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 px-3 pt-4 pb-3 text-center text-sm font-extrabold transition-[border-color,background-color,transform] duration-150 ease-out active:scale-[0.97] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold ${
+                on ? "border-maroon-ink bg-maroon-soft text-maroon-ink" : "border-line bg-card text-ink hover:border-line-strong"
+              }`}
+              data-press style={{ "--depth": "4px", "--edge": on ? "var(--cb-maroon-ink)" : "var(--cb-line)" } as React.CSSProperties}
+            >
+              <input type="radio" name="role" value={r} checked={on} onChange={() => setRole(r)} className="sr-only" />
+              <span className="absolute top-2 right-2" aria-hidden>
+                {on ? <CheckCircle size={20} weight="fill" /> : <Circle size={20} className="text-line-strong" />}
+              </span>
+              <Ico size={34} weight="duotone" aria-hidden />
+              {r === "parent" ? "Parent / guardian" : "Teacher"}
+            </label>
+          );
+        })}
       </div>
     </fieldset>
   );
@@ -52,7 +77,7 @@ export function SignUpForm({ initialRole, plan }: { initialRole: "parent" | "tea
       </div>
       <div>
         <label className="label" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" className="input" autoComplete="email" required />
+        <input id="email" name="email" type="email" className="input" autoComplete="email" spellCheck={false} autoCapitalize="none" required />
       </div>
       <div>
         <label className="label" htmlFor="password">Password</label>
@@ -66,7 +91,6 @@ export function SignUpForm({ initialRole, plan }: { initialRole: "parent" | "tea
       )}
       <Alert state={state} />
       <button className="btn-primary w-full" disabled={pending}>{pending ? "Creating…" : "Create account"}</button>
-      <p className="text-center text-sm text-muted">Already have an account? <Link className="font-bold text-maroon" href="/login">Sign in</Link></p>
     </form>
   );
 }
@@ -78,7 +102,7 @@ export function SignInForm({ next }: { next?: string }) {
       <input type="hidden" name="next" value={next ?? ""} />
       <div>
         <label className="label" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" className="input" autoComplete="email" required />
+        <input id="email" name="email" type="email" className="input" autoComplete="email" spellCheck={false} autoCapitalize="none" required />
       </div>
       <div>
         <label className="label" htmlFor="password">Password</label>
@@ -86,7 +110,10 @@ export function SignInForm({ next }: { next?: string }) {
       </div>
       <Alert state={state} />
       <button className="btn-primary w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
-      <p className="text-center text-sm text-muted">New to ClassBridge? <Link className="font-bold text-maroon" href="/signup">Create an account</Link></p>
+      <div className="flex items-center gap-3 pt-2 text-xs font-extrabold tracking-[0.14em] text-muted uppercase" aria-hidden>
+        <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+      </div>
+      <Link href="/signup" className="btn-ghost w-full">Create a free account</Link>
     </form>
   );
 }

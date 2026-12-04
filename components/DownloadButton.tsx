@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { downloadForOffline, downloadedTopicIds } from "@/lib/offline/downloads";
+import { CheckCircle, CircleNotch, DownloadSimple } from "@phosphor-icons/react";
 
 /** Saves lessons + quizzes to this device for offline learning. */
 export function DownloadButton({
@@ -40,20 +41,20 @@ export function DownloadButton({
     }
   };
 
-  const cls = small ? "btn-ghost px-3 py-1.5 text-xs" : "btn-ghost px-4 py-2 text-sm";
+  const cls = small ? "btn-ghost min-h-10 px-2.5 py-1.5 text-xs" : "btn-ghost min-h-11 px-4 py-2 text-xs";
   if (state === "done") {
     return (
-      <span className={`${cls} border-green text-green`} role="status" title={doneLabel || "Saved for offline"}>
-        ✓ {doneLabel}{msg ? ` · ${msg}` : ""}
+      <span className={`${cls} cursor-default border-green/50 text-green-ink`} role="status" title={doneLabel || "Saved for offline"} aria-label={doneLabel || "Saved for offline"}>
+        <CheckCircle size={18} weight="fill" aria-hidden /> {doneLabel}{msg ? ` · ${msg}` : ""}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-2">
       <button type="button" onClick={go} disabled={state === "busy"} className={cls} aria-label={label || "Download for offline"} title={label || "Download for offline"}>
-        {state === "busy" ? "⏳" : "⬇️"} {label}
+        {state === "busy" ? <CircleNotch size={18} weight="bold" className="animate-spin" aria-hidden /> : <DownloadSimple size={18} weight="bold" aria-hidden />} {label}
       </button>
-      {state === "error" && <span className="text-xs font-bold text-maroon">{msg}</span>}
+      {state === "error" && <span className="text-xs font-bold text-maroon-ink">{msg}</span>}
     </span>
   );
 }

@@ -53,7 +53,7 @@ export async function getClassForTeacher(s: SessionContext, classId: string) {
       .select("id, title, term, sort, source, class_id, review_status, objectives")
       .eq("level_id", cls.level_id)
       .eq("subject_id", cls.subject_id)
-      .or(`class_id.is.null,class_id.eq.${classId}`)
+      .or(`and(class_id.is.null,curriculum_id.is.null),class_id.eq.${classId}`)
       .order("sort"),
   ]);
   const rows = (members ?? []) as unknown as { child_id: string; joined_at: string; children: { id: string; display_name: string } | null }[];

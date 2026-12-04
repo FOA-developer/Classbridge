@@ -1,18 +1,19 @@
+import { ArrowsClockwise, Circle, CircleHalf, Star } from "@phosphor-icons/react/dist/ssr";
 import type { MasteryStatus } from "@/lib/progress/mastery";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-const STYLE: Record<MasteryStatus, { cls: string; key: MessageKey; icon: string }> = {
-  new: { cls: "bg-brown-soft text-brown", key: "notStarted", icon: "○" },
-  learning: { cls: "bg-green-soft text-green", key: "learningStatus", icon: "◐" },
-  needs_practice: { cls: "bg-gold-soft text-brown", key: "needsPractice", icon: "↻" },
-  mastered: { cls: "bg-green text-white", key: "mastered", icon: "★" },
+const STYLE: Record<MasteryStatus, { cls: string; key: MessageKey; Icon: typeof Star }> = {
+  new: { cls: "bg-raised text-muted", key: "notStarted", Icon: Circle },
+  learning: { cls: "bg-green-soft text-green-ink", key: "learningStatus", Icon: CircleHalf },
+  needs_practice: { cls: "bg-gold-soft text-gold-ink", key: "needsPractice", Icon: ArrowsClockwise },
+  mastered: { cls: "bg-green text-white", key: "mastered", Icon: Star },
 };
 
 export function StatusChip({ status, t }: { status: MasteryStatus; t: (k: MessageKey) => string }) {
   const s = STYLE[status];
   return (
-    <span className={`chip shrink-0 ${s.cls}`}>
-      <span aria-hidden>{s.icon}</span> {t(s.key)}
+    <span className={`chip shrink-0 py-1 ${s.cls}`}>
+      <s.Icon size={14} weight="fill" aria-hidden /> {t(s.key)}
     </span>
   );
 }

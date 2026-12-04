@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { requireActiveChild } from "@/lib/session";
-import { LogoMark } from "@/components/Logo";
 import { translator } from "@/lib/i18n/messages";
 import { switchProfileAction } from "@/app/profiles/actions";
+import { AppShell } from "@/components/shell/AppShell";
+import { PandaFace } from "@/components/panda/Panda";
 import { LanguageQuickSwitch } from "./LanguageQuickSwitch";
 
 export default async function LearnLayout({ children }: { children: React.ReactNode }) {
@@ -13,27 +14,43 @@ export default async function LearnLayout({ children }: { children: React.ReactN
     s.supabase.from("levels").select("name").eq("id", child.level_id).maybeSingle(),
     s.supabase.from("countries").select("name").eq("code", child.country_code).maybeSingle(),
   ]);
+  const nav = [
+    { href: "/learn", label: t("navLearn"), icon: "learn", exact: true },
+    { href: "/learn/curriculum", label: t("curricula"), icon: "curricula" },
+    { href: "/learn/teachers", label: t("navTeachers"), icon: "teachers" },
+    { href: "/learn/settings", label: t("settings"), icon: "settings" },
+  ];
   return (
-    <div lang={child.language_code} className="min-h-dvh bg-paper">
-      <header className="no-print border-b border-line bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-          <Link href="/learn" className="flex items-center gap-2" aria-label="Learner home">
-            <LogoMark size={34} />
-            <span className="leading-tight">
-              <span className="block text-lg font-black">{child.display_name}</span>
-              <span className="block text-xs font-bold text-muted">{level?.name} · {country?.name}</span>
-            </span>
-          </Link>
-          <div className="flex items-center gap-2">
+    <div lang={child.language_code}>
+      <AppShell
+        nav={nav}
+        home="/learn"
+        label="Learner"
+        actions={
+          <>
             <LanguageQuickSwitch current={child.language_code} languages={langs ?? []} label={t("language")} />
-            <Link href="/learn/settings" className="btn-ghost px-3 py-2 text-sm" aria-label={t("settings")}>⚙️<span className="hidden sm:inline">{t("settings")}</span></Link>
             <form action={switchProfileAction}>
-              <button className="btn-ghost px-3 py-2 text-sm" aria-label={t("switchProfile")}>👥<span className="hidden sm:inline">{t("switchProfile")}</span></button>
+              <button className="btn-ghost min-h-11 px-3 py-2 text-xs" aria-label={t("switchProfile")}>
+                <UsersThree size={20} weight="bold" aria-hidden />
+                <span className="hidden sm:inline">{t("switchProfile")}</span>
+              </button>
             </form>
+          </>
+        }
+        sidebarFooter={
+          <div className="flex items-center gap-3 rounded-2xl bg-raised p-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-maroon-soft">
+              <PandaFace size={34} mood="happy" grounded={false} />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate font-black">{child.display_name}</span>
+              <span className="block truncate text-xs font-bold text-muted">{level?.name} · {country?.name}</span>
+            </span>
           </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+        }
+      >
+        {children}
+      </AppShell>
     </div>
   );
 }
