@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession, withChildEntitlements, type Child } from "@/lib/session";
 import { getTopicsForChild, learnerContext, resolveLesson } from "@/lib/data/learning";
+import { subjectName as localName } from "@/lib/i18n/subjects";
 
 /**
  * Builds an offline bundle for one child: minimal profile + lessons (with quizzes) for the requested topics,
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
     getTopicsForChild(s.supabase, child, s.ent),
     s.supabase.from("subjects").select("id, name"),
   ]);
-  const subjectName = new Map((subjects ?? []).map((x) => [x.id, x.name as string]));
+  const subjectName = new Map((subjects ?? []).map((x) => [x.id, localName(x.id, child.language_code, x.name as string)]));
 
   const open = topics.filter((t) => !t.locked);
   if (wanted.length && wanted.some((id) => topics.find((t) => t.id === id)?.locked)) {

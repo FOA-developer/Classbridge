@@ -116,44 +116,27 @@ async function ensureUser(email: string, password: string, role: "parent" | "tea
   return id;
 }
 
-type DemoTopic = { title: string; term: number; objectives: string[]; lesson_text?: string };
-
-/** A published teacher curriculum (re-created for a clean demo). */
-async function publishCurriculum(
-  owner: { id: string; name: string; school: string },
-  c: { title: string; description: string; level_id: string; subject_id: string; class_id?: string },
-  topics: DemoTopic[],
-) {
-  const cur = (await must(
-    "curriculum",
-    db
-      .from("curricula")
-      .insert({ owner_id: owner.id, class_id: c.class_id ?? null, title: c.title, description: c.description, author_name: owner.name, school_name: owner.school, country_code: "NG", level_id: c.level_id, subject_id: c.subject_id })
-      .select("id")
-      .single(),
+/**
+ * Teacher notes on official topics (the admin owns the curriculum; teachers add notes).
+ * Finds the official NG-P4 topic by seed_key and attaches a written lesson and, optionally, a small text file.
+ */
+async function addNote(teacherId: string, seedKey: string, lessonText: string, file?: { title: string; name: string; lines: string[] }) {
+  const { data: topic } = await db.from("curriculum_topics").select("id").eq("seed_key", seedKey).maybeSingle();
+  if (!topic) return;
+  const note = (await must(
+    "note",
+    db.from("topic_notes").upsert({ teacher_id: teacherId, topic_id: topic.id, lesson_text: lessonText, hidden: false }, { onConflict: "teacher_id,topic_id" }).select("id").single(),
   )) as { id: string };
-  await must(
-    "curriculum topics",
-    db.from("curriculum_topics").insert(
-      topics.map((tp, i) => ({
-        country_code: "NG", subject_id: c.subject_id, level_id: c.level_id, term: tp.term, title: tp.title, objectives: tp.objectives,
-        lesson_text: tp.lesson_text ?? null, sort: 200 + i, source: "teacher", review_status: "approved", class_id: c.class_id ?? null, curriculum_id: cur.id,
-      })),
-    ),
-  );
-  return cur.id;
-}
-
-/** A small text worksheet so the demo has a real downloadable file. */
-async function uploadDemoFile(ownerId: string, curriculumId: string, title: string, fileName: string, lines: string[]) {
-  const body = lines.join("\n");
-  const path = `${ownerId}/${curriculumId}/demo-${fileName}`;
+  if (!file) return;
+  const body = file.lines.join("\n");
+  const path = `${teacherId}/notes/${note.id}/demo-${file.name}`;
   const up = await db.storage.from("materials").upload(path, new Blob([body], { type: "text/plain" }), { contentType: "text/plain", upsert: true });
   if (up.error) {
-    console.warn(`  (skipped demo file: ${up.error.message}. Run 0004_curricula_materials.sql to create the storage bucket.)`);
+    console.warn(`  (skipped demo file: ${up.error.message})`);
     return;
   }
-  await must("material", db.from("materials").insert({ owner_id: ownerId, curriculum_id: curriculumId, title, file_path: path, file_name: fileName, mime_type: "text/plain", size_bytes: body.length }));
+  await db.from("materials").delete().eq("note_id", note.id);
+  await must("note file", db.from("materials").insert({ owner_id: teacherId, note_id: note.id, topic_id: topic.id, title: file.title, file_path: path, file_name: file.name, mime_type: "text/plain", size_bytes: body.length }));
 }
 
 async function seedDemo() {
@@ -207,52 +190,34 @@ async function seedDemo() {
     ),
   );
 
-  // Published curricula + materials (visible to every user)
+  // Teachers' notes on official Primary 4 topics (legacy teacher curricula removed)
   await db.from("curricula").delete().in("owner_id", [teacherId, teacher2Id]);
-  const belloCur = await publishCurriculum(
-    { id: teacherId, name: "Mr. Bello", school: "Unity Primary School, Lagos" },
-    { title: "Primary 4 Maths: Unity Primary scheme of work", description: "First-term maths for our Primary 4 classes, with worked examples from Lagos markets.", level_id: "NG-P4", subject_id: "math", class_id: cls.id },
+  await db.from("topic_notes").delete().in("teacher_id", [teacherId, teacher2Id]);
+  await addNote(
+    teacherId,
+    "NG-P4-math-0",
     [
-      {
-        title: "Word problems with fractions", term: 1, objectives: ["Solve simple word problems involving fractions of quantities"],
-        lesson_text: [
-          "A fraction is part of a whole.",
-          "",
-          "Example: Mama buys 12 oranges at Balogun market. She gives 1/4 of them to her neighbour. How many does she give?",
-          "Step 1: Divide 12 into 4 equal groups: 12 ÷ 4 = 3.",
-          "Step 2: One group is 1/4, so she gives 3 oranges.",
-          "",
-          "Try: Tunde has 20 sweets and eats 1/5 of them. How many does he eat? (Answer: 4)",
-        ].join("\n"),
-      },
-      {
-        title: "Naira and kobo: shopping maths", term: 1, objectives: ["Add and subtract amounts of money", "Work out change"],
-        lesson_text: "100 kobo make 1 naira.\n\nExample: A pencil costs ₦150 and an eraser costs ₦80. Together they cost ₦230. If you pay with ₦500, your change is ₦500 − ₦230 = ₦270.",
-      },
-      { title: "Measuring length in metres and centimetres", term: 2, objectives: ["Convert between metres and centimetres"] },
-    ],
+      "A fraction is part of a whole.",
+      "",
+      "Example: Mama buys 12 oranges at Balogun market. She gives 1/4 of them to her neighbour. How many does she give?",
+      "Step 1: Divide 12 into 4 equal groups: 12 ÷ 4 = 3.",
+      "Step 2: One group is 1/4, so she gives 3 oranges.",
+      "",
+      "Try: Tunde has 20 sweets and eats 1/5 of them. How many does he eat? (Answer: 4)",
+    ].join("\n"),
+    {
+      title: "Fractions worksheet (Term 1)",
+      name: "fractions-worksheet.txt",
+      lines: ["Unity Primary School: Primary 4 Fractions worksheet", "", "1. What is 1/2 of 10?", "2. What is 1/4 of 8?", "3. Amaka has 15 mangoes and gives away 1/3. How many does she give away?", "4. Colour 3/4 of a shape with 4 equal parts."],
+    },
   );
-  await uploadDemoFile(teacherId, belloCur, "Fractions worksheet (Term 1)", "fractions-worksheet.txt", [
-    "Unity Primary School: Primary 4 Fractions worksheet",
-    "",
-    "1. What is 1/2 of 10?",
-    "2. What is 1/4 of 8?",
-    "3. Amaka has 15 mangoes and gives away 1/3. How many does she give away?",
-    "4. Colour 3/4 of a shape with 4 equal parts.",
-  ]);
-
-  const adeyemiCur = await publishCurriculum(
-    { id: teacher2Id, name: "Mrs. Adeyemi", school: "Bright Future Academy, Abuja" },
-    { title: "Primary 4 English: Reading for fun", description: "Short reading lessons with Nigerian stories, for any Primary 4 learner.", level_id: "NG-P4", subject_id: "english" },
-    [
-      {
-        title: "Reading a short story: The clever tortoise", term: 1, objectives: ["Read a short story", "Answer questions about the main character"],
-        lesson_text: "Once upon a time, Tortoise wanted to join the birds at a feast in the sky. Each bird lent him a feather so he could fly...\n\nQuestions: Who wanted to go to the feast? How did Tortoise get to the sky? Was Tortoise kind or clever?",
-      },
-      { title: "Describing words in stories", term: 1, objectives: ["Find adjectives in a story", "Use adjectives to describe people and places"] },
-    ],
+  await addNote(teacherId, "NG-P4-math-1", "To multiply 23 × 14: 23 × 10 = 230 and 23 × 4 = 92, then 230 + 92 = 322. Always split the second number into tens and ones.");
+  await addNote(
+    teacher2Id,
+    "NG-P4-english-0",
+    "A noun is a naming word: it names a person (Ada, teacher), a place (Abuja, market) or a thing (book, mango).\n\nFind the nouns: \"Musa took his bag to the market.\" (Musa, bag, market)",
+    { title: "Reading log", name: "reading-log.txt", lines: ["Bright Future Academy reading log", "", "Date | Story | Pages | My favourite part"] },
   );
-  await uploadDemoFile(teacher2Id, adeyemiCur, "Reading log", "reading-log.txt", ["Bright Future Academy reading log", "", "Date | Story | Pages | My favourite part"]);
 
   // Progress history
   const { data: topics } = await db.from("curriculum_topics").select("id, title, seed_key").eq("level_id", "NG-P4").eq("source", "seed");
@@ -297,12 +262,13 @@ async function seedDemo() {
       { account_id: parentId, child_id: ada.id, type: "quiz_completed", title: "Ada completed Multiplying 2-digit numbers", body: "Scored 2/5.", created_at: day(1) },
     ]),
   );
+  await db.from("child_teacher_follows").upsert({ child_id: ada.id, teacher_id: teacher2Id });
   await db.from("reminders").insert([{ child_id: ada.id, days: [1, 2, 3, 4, 5], time: "16:30" }, { child_id: musa.id, days: [1, 3, 5], time: "17:00" }]);
 
   console.log("✓ demo data");
   console.log("  Parent:  parent@classbridge.demo / ClassBridge2026!  (parent PIN 1234)");
-  console.log("  Teacher: teacher@classbridge.demo / ClassBridge2026!  (class join code P4MATH, School plan)");
-  console.log("  Teacher: teacher2@classbridge.demo / ClassBridge2026!  (published English curriculum)");
+  console.log("  Teacher: teacher@classbridge.demo / ClassBridge2026!  (class join code P4MATH, School plan, notes on Fractions + Multiplying)");
+  console.log("  Teacher: teacher2@classbridge.demo / ClassBridge2026!  (notes on Nouns; Ada follows her)");
   console.log("  Admin:   admin@classbridge.demo / ClassBridge2026!  (must be listed in ADMIN_EMAILS in .env.local)");
 }
 

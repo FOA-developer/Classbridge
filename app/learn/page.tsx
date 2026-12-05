@@ -17,6 +17,7 @@ import { Confetti } from "@phosphor-icons/react/dist/ssr/Confetti";
 import { Lightning } from "@phosphor-icons/react/dist/ssr/Lightning";
 import { Star } from "@phosphor-icons/react/dist/ssr/Star";
 import { WifiSlash } from "@phosphor-icons/react/dist/ssr/WifiSlash";
+import { localizeSubjects } from "@/lib/i18n/subjects";
 
 export default async function LearnerHome() {
   const { s, child } = await requireActiveChild();
@@ -38,11 +39,15 @@ export default async function LearnerHome() {
     );
   }
 
-  const [topics, { data: subjects }, { data: reminders }] = await Promise.all([
+  const [topics, { data: subjectRows }, { data: reminders }] = await Promise.all([
     getTopicsForChild(s.supabase, child, s.ent),
     s.supabase.from("subjects").select("*"),
     s.supabase.from("reminders").select("child_id, days, time").eq("child_id", child.id).eq("active", true),
   ]);
+  // Only subjects that have topics for this child's class (uploaded curricula can add new subjects).
+  const subjects = localizeSubjects(subjectRows as { id: string; name: string; icon: string }[] | null, child.language_code).filter((sub) =>
+    topics.some((tp) => tp.subject_id === sub.id),
+  );
   const recs = recommendNext(topics, topics.map((tp) => ({ topic_id: tp.id, status: tp.status })), s.ent.adaptiveRecommendations);
   const byId = new Map(topics.map((tp) => [tp.id, tp]));
   const reasonKey: Record<string, MessageKey> = { needs_practice: "reasonNeedsPractice", continue: "reasonContinue", next: "reasonNext" };

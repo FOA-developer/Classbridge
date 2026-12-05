@@ -11,7 +11,8 @@ import { WarningCircle } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireParentUnlocked, withChildEntitlements, type Child } from "@/lib/session";
-import { childCurriculumIds } from "@/lib/data/curricula";
+import { teacherDirectory } from "@/lib/data/curricula";
+import { childTeacherIds } from "@/lib/data/notes";
 import { getProgress, relativeTime } from "@/lib/data/progress";
 import { getTopicsForChild } from "@/lib/data/learning";
 import { StatusChip } from "@/components/StatusChip";
@@ -34,11 +35,13 @@ export default async function ChildDetail({
   const { data: child } = await parent.supabase.from("children").select("*").eq("id", id).eq("parent_id", parent.userId).maybeSingle<Child>();
   if (!child) notFound();
   const s = await withChildEntitlements(parent, child.id);
-  const curIds = await childCurriculumIds(s.supabase, child.id);
-  const [{ data: childCurricula }, { data: officialCountry }] = await Promise.all([
-    curIds.all.length ? s.supabase.from("curricula").select("id, title, author_name, school_name").in("id", curIds.all) : Promise.resolve({ data: [] as { id: string; title: string; author_name: string; school_name: string | null }[] }),
+  // Whose notes this child sees: class teachers (automatic) + teachers they follow.
+  const [teacherIds, directory, { data: officialCountry }] = await Promise.all([
+    childTeacherIds(s.supabase, child.id),
+    teacherDirectory(s.supabase),
     s.supabase.from("countries").select("curriculum_name").eq("code", child.country_code).maybeSingle(),
   ]);
+  const childTeacherList = directory.filter((d) => teacherIds.all.includes(d.id));
   const t = translator("en");
 
   const [progressMap, topics, { data: subjects }, { data: memberships }, { data: reminder }, { data: level }, { data: lang }] = await Promise.all([
@@ -150,16 +153,16 @@ export default async function ChildDetail({
 
           <aside className="space-y-6">
             <section className="card">
-              <h2 className="text-lg font-black"><Books size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Curricula</h2>
+              <h2 className="text-lg font-black"><Books size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Curriculum &amp; teachers</h2>
               <ul className="mt-2 space-y-1 text-sm">
                 <li><Bank size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}<strong>Official:</strong> {officialCountry?.curriculum_name}</li>
-                {(childCurricula ?? []).map((c) => (
+                {childTeacherList.map((c) => (
                   <li key={c.id}>
-                    <ChalkboardTeacher size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}<strong>{c.title}</strong> <span className="text-muted">· {c.author_name}{c.school_name ? `, ${c.school_name}` : ""}{curIds.classCurriculumIds.includes(c.id) ? " · from class" : ""}</span>
+                    <ChalkboardTeacher size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}<strong>{c.display_name}</strong> <span className="text-muted">{c.school_name ? `· ${c.school_name}` : ""}{teacherIds.classTeachers.includes(c.id) ? " · class teacher" : " · followed"}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-muted">{child.display_name} can add teachers&apos; curricula from Curricula in the learner area.</p>
+              <p className="mt-2 text-xs text-muted">{child.display_name} sees notes from these teachers on their lessons, and can follow more teachers from Curricula in the learner area.</p>
             </section>
             <section className="card">
               <h2 className="text-lg font-black"><Alarm size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Learning reminders</h2>

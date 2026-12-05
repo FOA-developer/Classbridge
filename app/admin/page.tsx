@@ -192,7 +192,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </div>
         )}
 
-        {tab === "materials" && <MaterialsTab materials={materials} curricula={curricula} written={writtenLessons} accById={accById} />}
+        {tab === "materials" && <MaterialsTab materials={materials} curricula={curricula} accById={accById} />}
       </main>
     </>
   );
@@ -201,16 +201,21 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 async function MaterialsTab({
   materials,
   curricula,
-  written,
   accById,
 }: {
   materials: Material[];
   curricula: Curriculum[];
-  written: { id: string; curriculum_id: string; title: string; lesson_text: string | null }[];
   accById: Map<string, AccountRow>;
 }) {
   const signed = await signMaterials(materials);
   const curById = new Map(curricula.map((c) => [c.id, c]));
+  // Teacher notes on official topics (migration 0007). Empty before the migration is run.
+  const { data: noteRows } = await createServiceClient()
+    .from("topic_notes")
+    .select("id, teacher_id, lesson_text, hidden, updated_at, curriculum_topics(title, level_id)")
+    .order("updated_at", { ascending: false })
+    .limit(200);
+  const notes = (noteRows ?? []) as unknown as { id: string; teacher_id: string; lesson_text: string | null; hidden: boolean; updated_at: string; curriculum_topics: { title: string; level_id: string } | null }[];
   return (
     <div className="mt-6 space-y-6">
       <section className="card overflow-x-auto p-0">
@@ -227,7 +232,7 @@ async function MaterialsTab({
                   <FileIcon mime={m.mime_type} className="inline align-[-5px]" /> {m.url ? <a href={m.url} target="_blank" rel="noreferrer" className="font-bold hover:text-maroon-ink">{m.title}</a> : m.title}
                   <div className="text-xs text-muted">{m.file_name}</div>
                 </td>
-                <td>{curById.get(m.curriculum_id)?.title}</td>
+                <td>{m.curriculum_id ? curById.get(m.curriculum_id)?.title : "Teacher note"}</td>
                 <td>{accById.get(m.owner_id)?.display_name}</td>
                 <td>{formatBytes(m.size_bytes)}</td>
                 <td>{relativeTime(m.created_at)}</td>
@@ -238,29 +243,29 @@ async function MaterialsTab({
         </table>
       </section>
       <section className="card">
-        <h2 className="text-xl font-black"><PencilSimple size={22} weight="bold" className="inline-block shrink-0 align-[-4px] text-maroon-ink" aria-hidden />{" "}Teacher-written lessons ({written.length})</h2>
-        <p className="text-sm text-muted">To hide a written lesson, hide its curriculum on the Teachers tab.</p>
+        <h2 className="text-xl font-black"><PencilSimple size={22} weight="bold" className="inline-block shrink-0 align-[-4px] text-maroon-ink" aria-hidden />{" "}Teacher notes ({notes.length})</h2>
+        <p className="text-sm text-muted">Notes teachers wrote on official topics. Hidden notes (and their files) disappear for every child.</p>
         <ul className="mt-3 space-y-2">
-          {written.map((w) => {
-            const c = curById.get(w.curriculum_id);
-            return (
-              <li key={w.id}>
-                <details className="rounded-2xl border border-line px-3 py-2">
-                  <summary className="cursor-pointer">
-                    <strong>{w.title}</strong> <span className="text-sm text-muted">· {c?.title} · {c ? accById.get(c.owner_id)?.display_name : ""}</span>
-                  </summary>
-                  <p className="mt-2 whitespace-pre-wrap text-sm">{w.lesson_text}</p>
-                </details>
-              </li>
-            );
-          })}
+          {notes.length === 0 && <li className="text-sm text-muted">No notes yet.</li>}
+          {notes.map((n) => (
+            <li key={n.id} className={`flex items-start justify-between gap-3 rounded-2xl border border-line px-3 py-2 ${n.hidden ? "bg-maroon-soft/50" : ""}`}>
+              <details className="min-w-0 flex-1">
+                <summary className="cursor-pointer">
+                  <strong>{n.curriculum_topics?.title ?? "Topic"}</strong>{" "}
+                  <span className="text-sm text-muted">· {accById.get(n.teacher_id)?.display_name} · {relativeTime(n.updated_at)}</span>
+                </summary>
+                <p className="mt-2 text-sm whitespace-pre-wrap">{n.lesson_text || "(files only)"}</p>
+              </details>
+              <HideButton kind="note" id={n.id} hidden={n.hidden} />
+            </li>
+          ))}
         </ul>
       </section>
     </div>
   );
 }
 
-function HideButton({ kind, id, hidden }: { kind: "curriculum" | "material"; id: string; hidden: boolean }) {
+function HideButton({ kind, id, hidden }: { kind: "curriculum" | "material" | "note"; id: string; hidden: boolean }) {
   return (
     <form action={setHiddenAction}>
       <input type="hidden" name="kind" value={kind} />

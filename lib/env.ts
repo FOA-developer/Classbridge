@@ -8,8 +8,9 @@ export function hasServiceRole(): boolean {
   return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
+/** AI is available through OpenRouter (preferred when set) or Anthropic directly. */
 export function hasAI(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.OPENROUTER_API_KEY || process.env.ANTHROPIC_API_KEY);
 }
 
 /** Founder/admin accounts, by email (comma-separated ADMIN_EMAILS in .env.local). Server-only. */

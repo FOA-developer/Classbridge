@@ -1,10 +1,7 @@
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { Check } from "@phosphor-icons/react/dist/ssr/Check";
-import { ClipboardText } from "@phosphor-icons/react/dist/ssr/ClipboardText";
 import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
 import { Flag } from "@phosphor-icons/react/dist/ssr/Flag";
-import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireTeacher } from "@/lib/session";
@@ -18,7 +15,6 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const data = await getClassForTeacher(s, id);
   if (!data) notFound();
   const { cls, learners, topics } = data;
-  const classCurricula = (await s.supabase.from("curricula").select("id, title").eq("class_id", cls.id).order("created_at")).data ?? [];
 
   // Topic-level "needs support" view
   const supportByTopic = new Map<string, { topic: string; names: string[] }>();
@@ -144,24 +140,14 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
 
           <aside className="space-y-6">
             <section className="card space-y-3">
-              <h2 className="text-xl font-black"><ClipboardText size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Curricula for this class</h2>
+              <h2 className="text-xl font-black">Notes for this class</h2>
               <p className="text-sm text-muted">
-                Learners in this class get these curricula automatically. They&apos;re also published to every ClassBridge user.
+                Learners in this class follow the official {cls.levelName} {cls.subjectName} curriculum. Add your notes and files to its topics and they&apos;ll
+                see them on each lesson.
               </p>
-              {classCurricula.length === 0 ? (
-                <p className="rounded-2xl bg-paper p-3 text-sm text-muted">None yet.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {classCurricula.map((c) => (
-                    <li key={c.id}>
-                      <Link href={`/teacher/curricula/${c.id}`} className="block rounded-2xl border border-line px-3 py-2 font-bold hover:border-maroon-ink">
-                        <span className="flex items-center justify-between gap-2">{c.title} <ArrowRight size={16} weight="bold" aria-hidden /></span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Link href={`/teacher/curricula/new?class=${cls.id}`} className="btn-green w-full"><Plus size={18} weight="bold" aria-hidden /> Add curriculum &amp; materials</Link>
+              <Link href={`/teacher/notes?country=${cls.country_code}&level=${cls.level_id}&subject=${cls.subject_id}`} className="btn-green w-full">
+                Add notes to {cls.levelName} {cls.subjectName}
+              </Link>
             </section>
           </aside>
         </div>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         )}
         <a href="#content" className="skip-link btn-primary min-h-11 px-4 py-2 text-xs">Skip to content</a>
         <DevServiceWorkerReset />
-        <ActionPendingOverlay />
+        <Suspense fallback={null}>
+          <ActionPendingOverlay />
+        </Suspense>
         <ConnectionStatus />
         <div id="content" tabIndex={-1} className="outline-none">{children}</div>
       </body>

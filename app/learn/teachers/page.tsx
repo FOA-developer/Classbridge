@@ -38,7 +38,7 @@ export default async function TeacherDirectoryPage({ searchParams }: { searchPar
               </div>
               {tc.school_plan && <span className="chip bg-gold-soft text-brown-ink"><Buildings size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}School</span>}
             </div>
-            <div className="mt-2 text-sm font-bold text-maroon-ink"><Books size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}{tc.curricula_count} {t("curricula").toLowerCase()} →</div>
+            <div className="mt-2 text-sm font-bold text-maroon-ink"><Books size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}{tc.curricula_count} {t("teacherNotes").toLowerCase()} →</div>
           </Link>
         ))}
       </div>

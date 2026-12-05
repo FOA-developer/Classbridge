@@ -13,6 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin?tab=users", label: "Users", icon: "users" },
         { href: "/admin?tab=teachers", label: "Teachers", icon: "classes" },
         { href: "/admin?tab=materials", label: "Materials", icon: "materials" },
+        { href: "/admin/curriculum", label: "Curriculum", icon: "curricula" },
       ]}
       sidebarFooter={<AccountFooter name={s.email ?? "Admin"} detail="Founder admin" />}
     >

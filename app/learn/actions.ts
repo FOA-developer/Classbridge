@@ -56,3 +56,17 @@ export async function unfollowCurriculumAction(form: FormData) {
   await s.supabase.from("child_curricula").delete().eq("child_id", child.id).eq("curriculum_id", String(form.get("curriculum_id")));
   revalidatePath("/learn", "layout");
 }
+
+/** A child follows a teacher to see that teacher's notes on their topics (class teachers are automatic). */
+export async function followTeacherAction(form: FormData) {
+  const { s, child } = await requireActiveChild();
+  const teacherId = String(form.get("teacher_id"));
+  await s.supabase.from("child_teacher_follows").upsert({ child_id: child.id, teacher_id: teacherId });
+  revalidatePath("/learn", "layout");
+}
+
+export async function unfollowTeacherAction(form: FormData) {
+  const { s, child } = await requireActiveChild();
+  await s.supabase.from("child_teacher_follows").delete().eq("child_id", child.id).eq("teacher_id", String(form.get("teacher_id")));
+  revalidatePath("/learn", "layout");
+}

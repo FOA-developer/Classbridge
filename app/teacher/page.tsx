@@ -1,7 +1,5 @@
-import { Books } from "@phosphor-icons/react/dist/ssr/Books";
 import { Buildings } from "@phosphor-icons/react/dist/ssr/Buildings";
 import { Flag } from "@phosphor-icons/react/dist/ssr/Flag";
-import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/ssr/GlobeHemisphereEast";
 import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { Star } from "@phosphor-icons/react/dist/ssr/Star";
 import { UsersThree } from "@phosphor-icons/react/dist/ssr/UsersThree";
@@ -11,20 +9,20 @@ import { requireTeacher } from "@/lib/session";
 import { getRefData } from "@/lib/data/learning";
 import { CreateClassForm } from "./CreateClassForm";
 import { updateSchoolAction } from "./actions";
-import { topicCounts, type Curriculum } from "@/lib/data/curricula";
+import { relativeTime } from "@/lib/data/progress";
 
 export const metadata: Metadata = { title: "Teacher dashboard" };
 
 export default async function TeacherHome() {
   const s = await requireTeacher();
-  const [{ data: classes }, ref, { data: curriculaRows }, { count: fileCount }] = await Promise.all([
+  const [{ data: classes }, ref, { data: noteRows }] = await Promise.all([
     s.supabase.from("classes").select("*, class_members(child_id), levels(name), subjects(name, icon), countries(name)").eq("teacher_id", s.userId).order("created_at"),
     getRefData(s.supabase),
-    s.supabase.from("curricula").select("*").eq("owner_id", s.userId).order("created_at", { ascending: false }),
-    s.supabase.from("materials").select("id", { count: "exact", head: true }).eq("owner_id", s.userId),
+    s.supabase.from("topic_notes").select("topic_id, hidden, updated_at, curriculum_topics(title, level_id, subject_id)").eq("teacher_id", s.userId).order("updated_at", { ascending: false }).limit(20),
   ]);
-  const curricula = (curriculaRows ?? []) as Curriculum[];
-  const counts = await topicCounts(s.supabase, curricula.map((c) => c.id));
+  const notes = ((noteRows ?? []) as unknown as { topic_id: string; hidden: boolean; updated_at: string; curriculum_topics: { title: string; level_id: string; subject_id: string } | null }[])
+    .filter((n) => n.curriculum_topics)
+    .map((n) => ({ ...n, ...n.curriculum_topics! }));
   const levelName = new Map(ref.levels.map((l) => [l.id, l.name]));
   const subjectName = new Map(ref.subjects.map((x) => [x.id, x.name]));
   type Row = { id: string; name: string; join_code: string; class_members: { child_id: string }[]; levels: { name: string }; subjects: { name: string; icon: string }; countries: { name: string } };
@@ -74,26 +72,22 @@ export default async function TeacherHome() {
             })}
           </section>
 
-          <section className="space-y-3" aria-label="Your curricula and materials">
+          <section className="space-y-3" aria-label="Your notes">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-black"><Books size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Your published curricula &amp; materials</h2>
-              <Link href="/teacher/curricula/new" className="btn-green min-h-11 px-4 py-2 text-xs"><Plus size={18} weight="bold" aria-hidden /> New curriculum</Link>
+              <h2 className="text-xl font-black">Your notes</h2>
+              <Link href="/teacher/notes" className="btn-green min-h-11 px-4 py-2 text-xs"><Plus size={18} weight="bold" aria-hidden /> Add notes</Link>
             </div>
             <p className="text-sm text-muted">
-              Everything you publish is visible to every ClassBridge user. Learners can add your curricula from your teacher page.
-              {curricula.length > 0 && <> You have {curricula.length} curricul{curricula.length === 1 ? "um" : "a"} and {fileCount ?? 0} file{fileCount === 1 ? "" : "s"}.</>}
+              The official curriculum is set by ClassBridge. Add your notes and files to its topics: children in your classes and children who follow you will see them.
             </p>
-            {curricula.length === 0 && <div className="card text-muted">Nothing published yet. Create a curriculum, then add topics, your own lessons and files.</div>}
-            {curricula.map((c) => (
-              <Link key={c.id} href={`/teacher/curricula/${c.id}`} className="card-link flex flex-wrap items-center justify-between gap-3">
+            {notes.length === 0 && <div className="card text-muted">No notes yet. Open Notes, pick a class and subject, and add notes to a topic.</div>}
+            {notes.map((n) => (
+              <Link key={n.topic_id} href={`/teacher/notes/${n.topic_id}`} className="card-link flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="text-lg font-black">{c.title}</div>
-                  <div className="text-sm text-muted">{levelName.get(c.level_id)} · {subjectName.get(c.subject_id)}</div>
+                  <div className="text-lg font-extrabold">{n.title}</div>
+                  <div className="text-sm text-muted">{levelName.get(n.level_id)} · {subjectName.get(n.subject_id)} · updated {relativeTime(n.updated_at)}</div>
                 </div>
-                <div className="flex gap-2 text-sm">
-                  <span className="chip bg-paper px-3 py-1 ring-1 ring-line">{counts.get(c.id) ?? 0} topics</span>
-                  {c.hidden ? <span className="chip bg-maroon-soft px-3 py-1 text-maroon-ink">Hidden by admin</span> : <span className="chip bg-green-soft px-3 py-1 text-green-ink"><GlobeHemisphereEast size={18} weight="duotone" className="inline-block shrink-0 align-[-3px]" aria-hidden />{" "}Published</span>}
-                </div>
+                {n.hidden ? <span className="chip bg-maroon-soft px-3 py-1 text-maroon-ink">Hidden by admin</span> : <span className="chip bg-green-soft px-3 py-1 text-green-ink">Visible to your learners</span>}
               </Link>
             ))}
           </section>

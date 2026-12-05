@@ -46,16 +46,21 @@ export async function getClassForTeacher(s: SessionContext, classId: string) {
     curriculumName: c.countries.curriculum_name,
   };
 
-  const [{ data: members }, { data: topics }] = await Promise.all([
-    s.supabase.from("class_members").select("child_id, joined_at, children(id, display_name)").eq("class_id", classId),
+  // The class follows the official curriculum for its class level and subject (archived drafts excluded).
+  const topicsQuery = () =>
     s.supabase
       .from("curriculum_topics")
       .select("id, title, term, sort, source, class_id, review_status, objectives")
       .eq("level_id", cls.level_id)
       .eq("subject_id", cls.subject_id)
-      .or(`and(class_id.is.null,curriculum_id.is.null),class_id.eq.${classId}`)
-      .order("sort"),
+      .is("class_id", null)
+      .is("curriculum_id", null);
+  const [{ data: members }, first] = await Promise.all([
+    s.supabase.from("class_members").select("child_id, joined_at, children(id, display_name)").eq("class_id", classId),
+    topicsQuery().eq("archived", false).order("sort"),
   ]);
+  // Before migration 0007 there is no "archived" column.
+  const topics = first.error ? (await topicsQuery().order("sort")).data : first.data;
   const rows = (members ?? []) as unknown as { child_id: string; joined_at: string; children: { id: string; display_name: string } | null }[];
   const ids = rows.map((r) => r.child_id);
   const progress = await getProgress(s.supabase, ids, 90);

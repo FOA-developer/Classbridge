@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { PandaDefs, pandaIds } from "./shading";
 import { PandaFull } from "./PandaFull";
-import { SpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
+import { ListenButton } from "@/components/ListenButton";
+import { t } from "@/lib/i18n/messages";
 
 
 export type PandaMood = "idle" | "happy" | "thinking" | "encourage" | "offline";
@@ -53,15 +54,9 @@ export function PandaFace({ mood = "idle", size = 96, talking = false, grounded 
   );
 }
 
-function findVoice(lang: string | null | undefined): SpeechSynthesisVoice | null {
-  if (!lang || typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase())) ?? null;
-}
-
 /**
- * Panda with a speech bubble. If the browser has a voice for the learner's language, a speaker button
- * reads the message aloud (PRD FR17). Otherwise the panda shows text only, as the PRD allows.
+ * Panda with a speech bubble. When a language is given (ttsLang), a Listen button reads the message aloud
+ * (PRD FR17): YarnGPT voices for Hausa, Yorùbá and Igbo, the device voice for English, see ListenButton.
  */
 export function PandaBuddy({
   message,
@@ -81,32 +76,7 @@ export function PandaBuddy({
   /** Show the full-body standing panda instead of just the head. */
   full?: boolean;
 }) {
-  const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [talking, setTalking] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const update = () => setVoice(findVoice(ttsLang));
-    update();
-    window.speechSynthesis.addEventListener("voiceschanged", update);
-    return () => window.speechSynthesis.removeEventListener("voiceschanged", update);
-  }, [ttsLang]);
-
-  useEffect(() => () => { if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
-
-  const speak = () => {
-    if (!voice) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(message);
-    u.voice = voice;
-    u.lang = voice.lang;
-    u.rate = 0.92;
-    u.pitch = 1.15;
-    u.onstart = () => setTalking(true);
-    u.onend = () => setTalking(false);
-    u.onerror = () => setTalking(false);
-    window.speechSynthesis.speak(u);
-  };
 
   return (
     <div className={`flex items-end gap-3 ${compact ? "" : "py-1"}`}>
@@ -114,16 +84,7 @@ export function PandaBuddy({
       <div className="animate-pop relative mb-6 max-w-md rounded-3xl rounded-bl-md border-2 border-line bg-card px-4 py-3 shadow-[var(--cb-shadow)]" aria-live="polite">
         {name && <div className="eyebrow text-green-ink">{name}</div>}
         <p className="text-base leading-snug font-semibold">{message}</p>
-        {voice && (
-          <button
-            type="button"
-            onClick={speak}
-            className="btn-text -ml-3 mt-1 min-h-9"
-            aria-label="Listen"
-          >
-            <SpeakerHigh size={18} weight="fill" aria-hidden /> Listen
-          </button>
-        )}
+        {ttsLang && <ListenButton text={message} lang={ttsLang} label={t(ttsLang, "listen")} onPlayingChange={setTalking} />}
       </div>
     </div>
   );

@@ -10,7 +10,8 @@ import { hasAI } from "@/lib/env";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
 import { aiQuota } from "@/lib/data/ai-quota";
-import { formatBytes, signMaterials, type Material } from "@/lib/data/curricula";
+import { formatBytes } from "@/lib/data/curricula";
+import { childTeacherIds, notesForTopic } from "@/lib/data/notes";
 
 export const maxDuration = 120; // first-time AI lesson generation can take a little while
 
@@ -38,36 +39,43 @@ export default async function TopicPage({ params }: { params: Promise<{ id: stri
     learnerContext(s.supabase, child),
     aiQuota(s),
   ]);
-  const [lesson, { data: materialRows }] = await Promise.all([
+  const [lesson, notes] = await Promise.all([
     resolveLesson(s.supabase, { ...topic, subjectName: subject?.name ?? topic.subject_id }, child, ctx),
-    topic.curriculum_id
-      ? s.supabase.from("materials").select("*").eq("topic_id", topic.id).eq("hidden", false).order("created_at")
-      : Promise.resolve({ data: [] as Material[] }),
+    (topic.notesCount ?? 0) > 0
+      ? childTeacherIds(s.supabase, child.id).then((ids) => notesForTopic(s.supabase, topic.id, ids.all))
+      : Promise.resolve([]),
   ]);
-  const files = await signMaterials((materialRows ?? []) as Material[]);
-  const teacherPanel =
-    topic.source === "teacher" && (files.length > 0 || (!lesson && topic.lesson_text)) ? (
-      <section className="card mt-8 space-y-4">
-        <h2 className="flex items-center gap-2 text-xl font-black"><ChalkboardTeacher size={24} weight="duotone" className="text-brown-ink" aria-hidden /> {t("teacherMaterials")}{topic.className ? ` · ${topic.className}` : ""}</h2>
-        {!lesson && topic.lesson_text && <div className="whitespace-pre-wrap text-lg leading-relaxed">{topic.lesson_text}</div>}
-        {files.length > 0 && (
-          <ul className="space-y-2">
-            {files.map((f) => (
-              <li key={f.id}>
-                {f.url ? (
-                  <a href={f.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3 font-bold hover:border-maroon-ink">
-                    <span><FileIcon mime={f.mime_type} className="inline align-[-5px]" /> {f.title}</span>
-                    <span className="text-sm font-normal text-muted">{formatBytes(f.size_bytes)} ↗</span>
-                  </a>
-                ) : (
-                  <span className="block rounded-2xl border border-line px-4 py-3 text-muted"><FileIcon mime={f.mime_type} className="inline align-[-5px]" /> {f.title}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    ) : null;
+  // Notes from the child's class teachers and followed teachers (written lesson + files).
+  const teacherPanel = notes.length ? (
+    <section className="mt-8 space-y-4" aria-label={t("teacherMaterials")}>
+      {notes.map((n) => (
+        <article key={n.id} className="card space-y-4">
+          <h2 className="flex items-center gap-2 text-xl font-black">
+            <ChalkboardTeacher size={24} weight="duotone" className="text-brown-ink" aria-hidden />
+            {t("teacherMaterials")}: {n.teacher.display_name}
+            {n.teacher.school_name && <span className="text-sm font-bold text-muted">· {n.teacher.school_name}</span>}
+          </h2>
+          {n.lesson_text && <div className="text-lg leading-relaxed whitespace-pre-wrap">{n.lesson_text}</div>}
+          {n.files.length > 0 && (
+            <ul className="space-y-2">
+              {n.files.map((f) => (
+                <li key={f.id}>
+                  {f.url ? (
+                    <a href={f.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3 font-bold hover:border-maroon-ink">
+                      <span><FileIcon mime={f.mime_type} className="inline align-[-5px]" /> {f.title}</span>
+                      <span className="text-sm font-normal text-muted">{formatBytes(f.size_bytes)} ↗</span>
+                    </a>
+                  ) : (
+                    <span className="block rounded-2xl border border-line px-4 py-3 text-muted"><FileIcon mime={f.mime_type} className="inline align-[-5px]" /> {f.title}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </section>
+  ) : null;
 
   if (!lesson && teacherPanel) {
     return (

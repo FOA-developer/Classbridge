@@ -32,7 +32,14 @@ export async function signUpAction(_: FormState, form: FormData): Promise<FormSt
     password,
     options: { data: { display_name: name, role, country } },
   });
-  if (error) return { error: error.message };
+  // One email = one account (a parent account OR a teacher account). Say so clearly instead of failing silently.
+  const already = `This email already has a ClassBridge account. Sign in instead, or use a different email to create a new ${role} account.`;
+  if (error) {
+    const code = (error as { code?: string }).code;
+    return { error: code === "user_already_exists" || /already (been )?registered|already exists/i.test(error.message) ? already : error.message };
+  }
+  // With email confirmation on, Supabase hides existing emails by returning a user with no identities.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return { error: already };
   if (!data.session) {
     return { message: "Check your email to confirm your account, then sign in." };
   }

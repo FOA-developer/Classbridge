@@ -10,7 +10,7 @@ export async function setHiddenAction(form: FormData) {
   const kind = String(form.get("kind"));
   const id = String(form.get("id"));
   const hidden = form.get("hidden") === "true";
-  const table = kind === "curriculum" ? "curricula" : kind === "material" ? "materials" : null;
+  const table = kind === "curriculum" ? "curricula" : kind === "material" ? "materials" : kind === "note" ? "topic_notes" : null;
   if (!table) return;
   await createServiceClient().from(table).update({ hidden }).eq("id", id);
   revalidatePath("/admin");

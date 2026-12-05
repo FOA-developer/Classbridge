@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChalkboardTeacher } from "@phosphor-icons/react/dist/ssr/ChalkboardTeacher";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ArrowsClockwise } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
 import { Check } from "@phosphor-icons/react/dist/ssr/Check";
@@ -13,6 +14,7 @@ import { translator } from "@/lib/i18n/messages";
 import { DownloadButton } from "@/components/DownloadButton";
 import { PandaFace } from "@/components/panda/Panda";
 import { TONE, subjectTone, type Tone } from "@/lib/ui/tone";
+import { subjectName } from "@/lib/i18n/subjects";
 
 /** Horizontal offsets that make the path wind left and right (px, from the centre line). */
 const WIND = [0, 52, 78, 52, 0, -52, -78, -52];
@@ -43,10 +45,10 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
             {/* Unit banner */}
             <div className={`sticky top-16 z-10 rounded-[1.5rem] px-5 py-4 lg:top-4 ${TONE[tone].fill}`} data-press style={{ "--depth": "5px", "--edge": TONE[tone].edge } as React.CSSProperties}>
               <p className="text-xs font-extrabold tracking-[0.14em] uppercase">
-                {t("unit")} {ti + 1} · Term {term}
+                {t("unit")} {ti + 1} · {t("term")} {term}
               </p>
               <h1 id={`term-${term}`} className="mt-0.5 flex items-center gap-2 text-2xl font-black">
-                <span aria-hidden>{subject.icon}</span> {subject.name}
+                <span aria-hidden>{subject.icon}</span> {subjectName(subject.id, child.language_code, subject.name)}
               </h1>
             </div>
             {ti === 0 && isDraft && (
@@ -75,7 +77,11 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
                       <span className={tp.locked ? "text-muted" : ""}>{tp.title}</span>
                       {!tp.locked && s.ent.offlineDownloads && <DownloadButton small childId={child.id} topicIds={[tp.id]} label="" doneLabel="" />}
                     </span>
-                    {tp.source === "teacher" && tp.className && <span className="mt-1 chip bg-brown-soft text-brown-ink">{tp.className}</span>}
+                    {(tp.notesCount ?? 0) > 0 && (
+                      <span className="mt-1 chip bg-brown-soft text-brown-ink">
+                        <ChalkboardTeacher size={14} weight="fill" aria-hidden /> {t("teacherNotes")}
+                      </span>
+                    )}
                   </li>
                 );
               })}

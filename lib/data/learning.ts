@@ -7,7 +7,8 @@ import { hasServiceRole } from "@/lib/env";
 import { generateLesson, type LearnerContext } from "@/lib/ai/services";
 import { validateLesson, type LessonContent, type PlayableLesson } from "@/lib/lesson";
 import { SAMPLE_LESSONS } from "@/lib/curriculum/sample-lessons";
-import { childCurriculumIds } from "@/lib/data/curricula";
+import { childTeacherIds, noteCounts } from "@/lib/data/notes";
+import { localizeTopicTitles } from "@/lib/data/topic-i18n";
 
 export type TopicRow = {
   id: string;
@@ -26,7 +27,7 @@ export type TopicRow = {
   sample_key: string | null;
 };
 
-export type TopicView = TopicRow & { locked: boolean; status: MasteryStatus; score: number; className?: string };
+export type TopicView = TopicRow & { locked: boolean; status: MasteryStatus; score: number; className?: string; title_en?: string; notesCount?: number };
 
 type Supa = SessionContext["supabase"];
 
@@ -64,42 +65,40 @@ export async function learnerContext(supabase: Supa, child: Child): Promise<Lear
 }
 
 /**
- * Topics the child sees:
- * - the official (seeded) curriculum for their country + class level, and
- * - every teacher curriculum they follow, or that was made for a class they've joined (any level).
- * Locked flags follow the plan; teacher-published topics are never locked.
+ * Topics the child sees: the official curriculum for their country + class (published by the admin; drafts where
+ * nothing is published yet), with how many notes their class/followed teachers have written for each topic.
+ * Locked flags follow the plan.
  */
 export async function getTopicsForChild(supabase: Supa, child: Child, ent: Entitlements): Promise<TopicView[]> {
-  const { all: curriculumIds } = await childCurriculumIds(supabase, child.id);
-  const [{ data: official }, teacher, { data: mastery }] = await Promise.all([
-    supabase.from("curriculum_topics").select("*").eq("level_id", child.level_id).is("curriculum_id", null).is("class_id", null).order("sort"),
-    curriculumIds.length
-      ? Promise.all([
-          supabase.from("curriculum_topics").select("*").in("curriculum_id", curriculumIds).order("sort"),
-          supabase.from("curricula").select("id, title, author_name").in("id", curriculumIds).eq("hidden", false),
-        ])
-      : Promise.resolve(null),
+  // Official curriculum for the child's class (the admin's published curriculum, or the drafts where none is published yet).
+  const officialQuery = () =>
+    supabase.from("curriculum_topics").select("*").eq("level_id", child.level_id).is("curriculum_id", null).is("class_id", null);
+  const [first, teachers, { data: mastery }] = await Promise.all([
+    officialQuery().eq("archived", false).order("subject_id").order("sort"),
+    childTeacherIds(supabase, child.id),
     supabase.from("topic_mastery").select("topic_id, status, score").eq("child_id", child.id),
   ]);
+  // Before migration 0007 there is no "archived" column: fall back to all official topics.
+  const official = first.error ? (await officialQuery().order("subject_id").order("sort")).data : first.data;
+  const rows = (official ?? []) as TopicRow[];
   const m = new Map((mastery ?? []).map((r) => [r.topic_id as string, r as { status: MasteryStatus; score: number }]));
-  const curricula = new Map(((teacher?.[1].data ?? []) as { id: string; title: string; author_name: string }[]).map((c) => [c.id, c]));
-  const teacherTopics = ((teacher?.[0].data ?? []) as TopicRow[]).filter((tp) => tp.curriculum_id && curricula.has(tp.curriculum_id));
+  const notes = await noteCounts(supabase, rows.map((r) => r.id), teachers.all);
 
   const counters = new Map<string, number>();
-  return [...((official ?? []) as TopicRow[]), ...teacherTopics].map((tp) => {
-    const key = tp.subject_id;
-    const idx = tp.source === "seed" ? (counters.get(key) ?? 0) : 0;
-    if (tp.source === "seed") counters.set(key, idx + 1);
+  const list = rows.map((tp) => {
+    const idx = counters.get(tp.subject_id) ?? 0;
+    counters.set(tp.subject_id, idx + 1);
     const ms = m.get(tp.id);
-    const cur = tp.curriculum_id ? curricula.get(tp.curriculum_id) : undefined;
     return {
       ...tp,
       locked: isTopicLocked(ent, idx, tp.source),
-      status: ms?.status ?? "new",
+      status: ms?.status ?? ("new" as MasteryStatus),
       score: Number(ms?.score ?? 0),
-      className: cur ? `${cur.title}${cur.author_name ? ` · ${cur.author_name}` : ""}` : undefined,
+      notesCount: notes.get(tp.id) ?? 0,
     };
   });
+  // Titles in the learner's language (English kept as title_en).
+  return localizeTopicTitles(supabase, list, child.language_code);
 }
 
 /**
@@ -155,7 +154,7 @@ export async function resolveLesson(
 
   try {
     const content = await generateLesson(
-      { title: topic.title, objectives: topic.objectives, subjectName: topic.subjectName, teacherText: topic.lesson_text },
+      { title: (topic as { title_en?: string }).title_en ?? topic.title, objectives: topic.objectives, subjectName: topic.subjectName, teacherText: topic.lesson_text },
       ctx,
     );
     const id = await save(lang, content, true);

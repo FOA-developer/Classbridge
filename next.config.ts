@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Teachers upload learning materials (up to 10 MB) through server actions.
   experimental: {
-    serverActions: { bodySizeLimit: "11mb" },
+    serverActions: { bodySizeLimit: "50mb" }, // admin curriculum PDFs (teacher files stay capped at 10 MB in code)
   },
 };
 

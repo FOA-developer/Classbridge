@@ -5,6 +5,7 @@ import type { PlayableLesson } from "@/lib/lesson";
 import { translator } from "@/lib/i18n/messages";
 import { PandaBuddy, type PandaMood } from "@/components/panda/Panda";
 import { recordAttempt, recordEvent } from "@/lib/offline/sync";
+import { ListenButton } from "@/components/ListenButton";
 import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { Barbell } from "@phosphor-icons/react/dist/csr/Barbell";
 import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
@@ -193,6 +194,13 @@ export function LessonPlayer(p: Props) {
                 </div>
               </div>
             )}
+            <div className="flex flex-wrap gap-2">
+            <ListenButton
+              text={[content.sections[section].heading, content.sections[section].body, content.sections[section].example].filter(Boolean).join(". ")}
+              lang={p.lesson.languageCode}
+              label={t("listen")}
+              className="btn-ghost min-h-11 px-4 py-2 text-xs"
+            />
             <button
               type="button"
               className="btn-ghost min-h-11 px-4 py-2 text-xs"
@@ -201,6 +209,7 @@ export function LessonPlayer(p: Props) {
             >
               <ChatCircleDots size={18} weight="fill" aria-hidden /> {t("explainAgain")}
             </button>
+            </div>
             <AIBox ai={ai} t={t} />
           </article>
 
@@ -247,6 +256,11 @@ export function LessonPlayer(p: Props) {
           <div>
             <p className="eyebrow">{t("practice")} · {q + 1}/{content.quiz.length}</p>
             <h2 className="mt-1 text-2xl leading-snug font-black">{item.question}</h2>
+            <ListenButton
+              text={`${item.question} ${item.choices.map((c, i) => `${String.fromCharCode(65 + i)}: ${c}`).join(". ")}`}
+              lang={p.lesson.languageCode}
+              label={t("listen")}
+            />
           </div>
           <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={item.question}>
             {item.choices.map((c, i) => {
