@@ -66,9 +66,10 @@ export default async function TopicNotesPage({ params, searchParams }: { params:
           </form>
         </section>
 
-        <aside className="space-y-4">
+        <aside className="order-first space-y-4 xl:order-none">
           <section className="card space-y-3">
-            <h2 className="text-lg font-black">Files</h2>
+            <h2 className="text-lg font-black">Upload your notes</h2>
+            <p className="text-sm text-muted">PDF, Word, PowerPoint, pictures or audio (up to 10 MB each).</p>
             {files.length > 0 && (
               <ul className="divide-y divide-line rounded-2xl border border-line text-sm">
                 {files.map((f) => (

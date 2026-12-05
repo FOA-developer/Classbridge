@@ -52,8 +52,10 @@ export async function publishImportAction(form: FormData) {
   await requireAdmin();
   const id = String(form.get("import_id"));
   const groups: Record<string, GroupDecision> = {};
+  const titles: Record<string, string> = {};
   const excluded = new Set<string>();
   for (const [k, v] of form.entries()) {
+    if (k.startsWith("title:")) titles[k.slice(6)] = String(v);
     const m = k.match(/^g:(.+):(include|subject|level)$/);
     if (!m) continue;
     const g = (groups[m[1]] ??= { include: false, subject: "", level_id: "" });
@@ -68,7 +70,7 @@ export async function publishImportAction(form: FormData) {
   let result: { groups: number; topics: number } | null = null;
   let error = "";
   try {
-    result = await publishImport(id, groups, excluded);
+    result = await publishImport(id, groups, excluded, titles);
   } catch (e) {
     error = e instanceof Error ? e.message : "Publishing failed.";
   }

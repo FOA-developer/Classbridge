@@ -11,7 +11,7 @@ import { extractCurriculum, type ExtractedTopic } from "@/lib/ai/services";
  */
 
 export const CURRICULA_BUCKET = "curricula";
-const CHUNK_CHARS = 28_000;
+const CHUNK_CHARS = 12_000; // smaller parts: each AI call is quicker and less likely to time out
 
 export type ImportItem = ExtractedTopic & { id: string };
 export type CurriculumImport = {
@@ -71,6 +71,7 @@ export async function processImport(importId: string) {
     }
 
     const parts = chunk(plain);
+    console.log(`[curriculum import] ${imp.file_name}: ${totalPages} pages, reading in ${parts.length} part(s)…`);
     const seen = new Set<string>();
     const items: ImportItem[] = [];
     for (let i = 0; i < parts.length; i++) {
@@ -91,11 +92,13 @@ export async function processImport(importId: string) {
         seen.add(key);
         items.push(item);
       }
+      console.log(`[curriculum import] part ${i + 1} of ${parts.length}: ${found.length} topics (${items.length} so far)`);
       // Save progress as we go, so the review page can show it filling up.
       await db.from("curriculum_imports").update({ extracted: items }).eq("id", importId);
     }
     if (!items.length) return fail("No topics were found in this document.");
     await db.from("curriculum_imports").update({ status: "ready", extracted: items, error: null }).eq("id", importId);
+    console.log(`[curriculum import] done: ${items.length} topics ready to review`);
   } catch (e) {
     console.warn("[curriculum import] failed:", e instanceof Error ? e.message : e);
     await fail(e instanceof Error && /OpenRouter|AI is not configured/i.test(e.message) ? "The AI couldn't read the document right now. Try again in a few minutes." : "Something went wrong reading this document.");
@@ -120,7 +123,7 @@ async function subjectIdFor(db: ReturnType<typeof createServiceClient>, name: st
  * Publishes the reviewed topics as the official curriculum for the country.
  * `groups` is keyed by the original "subject|level_id"; `excluded` lists item ids the admin unticked.
  */
-export async function publishImport(importId: string, groups: Record<string, GroupDecision>, excluded: Set<string>) {
+export async function publishImport(importId: string, groups: Record<string, GroupDecision>, excluded: Set<string>, titles: Record<string, string> = {}) {
   const db = createServiceClient();
   const { data: imp } = await db.from("curriculum_imports").select("*").eq("id", importId).single<CurriculumImport>();
   if (!imp || imp.status !== "ready") throw new Error("This upload isn't ready to publish.");
@@ -162,7 +165,7 @@ export async function publishImport(importId: string, groups: Record<string, Gro
         subject_id,
         level_id: b.level_id,
         term: t.term,
-        title: t.title,
+        title: (titles[t.id] ?? t.title).trim().slice(0, 160) || t.title,
         objectives: t.objectives,
         sort: i,
         source: "seed",

@@ -106,7 +106,7 @@ export default async function ReviewImport({ params, searchParams }: { params: P
           <input type="hidden" name="import_id" value={imp.id} />
           <input type="hidden" name="all_ids" value={(imp.extracted ?? []).map((i) => i.id).join(",")} />
           <div className="rounded-2xl bg-gold-soft px-4 py-3 text-sm text-gold-ink">
-            <strong>Check before publishing.</strong> Fix a class or subject if the AI got it wrong, untick anything that isn&apos;t a real topic, and untick a
+            <strong>Check before publishing.</strong> Fix a class, subject or topic title if the AI got it wrong (click a title to edit it), untick anything that isn&apos;t a real topic, and untick a
             whole group to leave it out. Publishing <strong>replaces</strong> the current topics for each class and subject you publish (old ones are kept in the
             background so children&apos;s past progress isn&apos;t lost).
             {unmatched > 0 && <> {unmatched} topics couldn&apos;t be matched to a {country?.name} class: choose a class for them or leave them unticked.</>}
@@ -145,13 +145,14 @@ export default async function ReviewImport({ params, searchParams }: { params: P
                         .filter((i) => i.term === term)
                         .map((i) => (
                           <li key={i.id}>
-                            <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5">
-                              <input type="checkbox" name={`keep:${i.id}`} defaultChecked className="mt-1 h-4 w-4 shrink-0 accent-[var(--cb-maroon)]" />
-                              <span className="min-w-0">
-                                <span className="block font-bold">{i.title}</span>
-                                {i.objectives.length > 0 && <span className="block text-xs text-muted">{i.objectives.join(" · ")}</span>}
+                            <div className="flex items-start gap-3 px-3 py-2.5">
+                              <input type="checkbox" name={`keep:${i.id}`} defaultChecked aria-label={`Publish ${i.title}`} className="mt-2.5 h-4 w-4 shrink-0 accent-[var(--cb-maroon)]" />
+                              <span className="min-w-0 flex-1">
+                                <label className="sr-only" htmlFor={`t-${i.id}`}>Topic title</label>
+                                <input id={`t-${i.id}`} name={`title:${i.id}`} defaultValue={i.title} maxLength={160} className="w-full rounded-xl border border-transparent bg-transparent px-2 py-1 font-bold transition-colors duration-150 hover:border-line focus:border-maroon-ink focus:bg-card focus:outline-none" />
+                                {i.objectives.length > 0 && <span className="block px-2 text-xs text-muted">{i.objectives.join(" · ")}</span>}
                               </span>
-                            </label>
+                            </div>
                           </li>
                         ))}
                     </ul>

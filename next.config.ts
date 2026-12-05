@@ -14,6 +14,8 @@ const withSerwist = withSerwistInit({
 });
 
 const nextConfig: NextConfig = {
+  // Lets a production build run in a separate folder while `npm run dev` uses .next (local checks only).
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   poweredByHeader: false,
   // Teachers upload learning materials (up to 10 MB) through server actions.
   experimental: {

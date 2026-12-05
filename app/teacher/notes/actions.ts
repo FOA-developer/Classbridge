@@ -77,6 +77,8 @@ export async function uploadNoteFileAction(_: NoteFileState, form: FormData): Pr
     return { error: error.message };
   }
   revalidatePath(`/teacher/notes/${topicId}`);
+  revalidatePath("/teacher/notes");
+  revalidatePath("/teacher");
   return { ok: true };
 }
 

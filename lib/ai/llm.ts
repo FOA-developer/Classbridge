@@ -14,7 +14,7 @@ import { AIUnavailableError, FALLBACK_MODELS_OR, fallbackParams, getAnthropic, u
  * Callers always get zod-validated data (structured) or plain text (text). Refusals throw Error("refused").
  */
 
-type Call = { model: string; system: string; prompt: string; maxTokens: number; effort?: "low" | "medium" };
+type Call = { model: string; system: string; prompt: string; maxTokens: number; effort?: "low" | "medium"; /** default 120s */ timeoutMs?: number };
 
 const OPENROUTER = "https://openrouter.ai/api/v1";
 
@@ -69,7 +69,7 @@ async function openRouter(call: Call, extra: Record<string, unknown> = {}): Prom
       ],
       ...extra,
     }),
-    signal: AbortSignal.timeout(120_000),
+    signal: AbortSignal.timeout(call.timeoutMs ?? 120_000),
     cache: "no-store",
   });
   const data = (await res.json().catch(() => null)) as {
@@ -113,17 +113,25 @@ export async function structured<T extends z.ZodType>(schema: T, name: string, c
           : {};
     const instructions = `\n\nReply with ONE JSON object only (no markdown, no commentary) that matches this JSON Schema:\n${JSON.stringify(jsonSchema)}`;
     let lastError: unknown;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    let badJson = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const content = await openRouter(
-          { ...call, prompt: call.prompt + instructions + (attempt ? "\n\nYour previous reply did not match the schema. Follow it exactly." : "") },
+          { ...call, prompt: call.prompt + instructions + (badJson ? "\n\nYour previous reply did not match the schema. Follow it exactly." : "") },
           extra,
         );
         return schema.parse(parseJson(content));
       } catch (e) {
         lastError = e;
-        // Only retry malformed output; provider errors (busy, auth) go straight back.
-        if (e instanceof LLMHttpError || (e instanceof Error && e.message === "refused")) throw e;
+        if (e instanceof Error && e.message === "refused") throw e;
+        const status = e instanceof LLMHttpError ? e.status : 0;
+        if (status === 401 || status === 402 || status === 403) throw e; // key/credit problems won't fix themselves
+        const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
+        const transient = timedOut || status === 429 || status >= 500;
+        badJson = !transient;
+        if (badJson && attempt >= 1) break; // malformed output: one retry is enough
+        console.warn(`[ai] ${name}: attempt ${attempt + 1} failed (${timedOut ? "timed out" : status ? `HTTP ${status}` : "invalid JSON"}), retrying…`);
+        if (transient) await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
       }
     }
     throw lastError;

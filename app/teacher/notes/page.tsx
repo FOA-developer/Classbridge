@@ -2,64 +2,88 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { CheckCircle } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { Paperclip } from "@phosphor-icons/react/dist/ssr/Paperclip";
 import { requireTeacher } from "@/lib/session";
 import { getRefData } from "@/lib/data/learning";
+import { AutoSubmitSelect } from "./AutoSubmitSelect";
+import { QuickNoteUpload } from "./QuickNoteUpload";
 
 export const metadata: Metadata = { title: "Notes" };
 
-/** Teachers browse the OFFICIAL curriculum (country → class → subject) and add notes to its topics. */
+/**
+ * Teachers browse the OFFICIAL curriculum (country → class → subject) and add notes to its topics:
+ * upload a PDF straight from the list, or open a topic to write a lesson and manage files.
+ * Opens on the teacher's own first class.
+ */
 export default async function TeacherNotes({ searchParams }: { searchParams: Promise<{ country?: string; level?: string; subject?: string }> }) {
   const s = await requireTeacher();
   const sp = await searchParams;
-  const ref = await getRefData(s.supabase);
-  const country = sp.country && ref.countries.some((c) => c.code === sp.country) ? sp.country : s.account.country_code ?? "NG";
+  const [ref, { data: classes }, { data: mine }] = await Promise.all([
+    getRefData(s.supabase),
+    s.supabase.from("classes").select("country_code, level_id, subject_id").eq("teacher_id", s.userId).order("created_at").limit(1),
+    s.supabase.from("topic_notes").select("topic_id").eq("teacher_id", s.userId),
+  ]);
+  const home = classes?.[0];
+
+  const country = sp.country && ref.countries.some((c) => c.code === sp.country) ? sp.country : (home?.country_code ?? s.account.country_code ?? "NG");
   const levels = ref.levels.filter((l) => l.country_code === country);
-  const level = levels.find((l) => l.id === sp.level)?.id ?? levels[0]?.id ?? "";
+  const level = levels.find((l) => l.id === sp.level)?.id ?? levels.find((l) => l.id === home?.level_id)?.id ?? levels[0]?.id ?? "";
 
   const official = () => s.supabase.from("curriculum_topics").select("id, title, term, subject_id, sort").eq("level_id", level).is("curriculum_id", null).is("class_id", null);
   const first = await official().eq("archived", false).order("term").order("sort");
   const topics = ((first.error ? (await official().order("term").order("sort")).data : first.data) ?? []) as { id: string; title: string; term: number; subject_id: string }[];
   const subjectIds = [...new Set(topics.map((t) => t.subject_id))];
-  const subject = subjectIds.includes(sp.subject ?? "") ? (sp.subject as string) : subjectIds[0] ?? "";
+  const subject = subjectIds.includes(sp.subject ?? "") ? (sp.subject as string) : subjectIds.includes(home?.subject_id ?? "") ? (home!.subject_id as string) : (subjectIds[0] ?? "");
   const list = topics.filter((t) => t.subject_id === subject);
 
-  const { data: mine } = await s.supabase.from("topic_notes").select("topic_id, updated_at").eq("teacher_id", s.userId);
   const myNotes = new Set((mine ?? []).map((n) => n.topic_id as string));
   const subjectName = new Map(ref.subjects.map((x) => [x.id, x.name]));
   const terms = [...new Set(list.map((t) => t.term))].sort();
+  const href = (subj: string) => `/teacher/notes?country=${country}&level=${level}&subject=${subj}`;
 
   return (
     <main className="space-y-6">
       <div>
         <h1 className="text-[2rem] leading-tight font-black">Notes</h1>
         <p className="max-w-2xl text-muted">
-          Pick a class and subject from the official curriculum, then add your notes to any topic: a written lesson in your own words, worksheets,
-          pictures or audio. Children in your classes see them, and so does any child who follows you.
+          Choose a class and subject from the official curriculum. Use <strong>Upload PDF</strong> on any topic to attach your notes, or open a topic to also
+          write a lesson in your own words. Children in your classes see them, and so does any child who follows you.
         </p>
         <p className="mt-1 text-sm font-bold text-muted">You have notes on {myNotes.size} topic{myNotes.size === 1 ? "" : "s"}.</p>
       </div>
 
-      <form className="card grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" role="search" aria-label="Choose class and subject">
+      <form className="card grid gap-3 sm:grid-cols-2" aria-label="Choose country and class">
         <div>
           <label className="label" htmlFor="country">Country</label>
-          <select id="country" name="country" defaultValue={country} className="input py-2">
+          <AutoSubmitSelect id="country" name="country" defaultValue={country} className="input py-2">
             {ref.countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-          </select>
+          </AutoSubmitSelect>
         </div>
         <div>
           <label className="label" htmlFor="level">Class</label>
-          <select id="level" name="level" defaultValue={level} className="input py-2" key={country}>
+          <AutoSubmitSelect id="level" name="level" defaultValue={level} className="input py-2" key={country}>
             {levels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-          </select>
+          </AutoSubmitSelect>
         </div>
-        <div>
-          <label className="label" htmlFor="subject">Subject</label>
-          <select id="subject" name="subject" defaultValue={subject} className="input py-2" key={level}>
-            {subjectIds.map((id) => <option key={id} value={id}>{subjectName.get(id) ?? id}</option>)}
-          </select>
-        </div>
-        <button className="btn-primary">Show topics</button>
+        <noscript>
+          <button className="btn-primary">Show topics</button>
+        </noscript>
       </form>
+
+      {subjectIds.length > 0 && (
+        <nav aria-label="Subjects" className="flex flex-wrap gap-2">
+          {subjectIds.map((id) => (
+            <Link
+              key={id}
+              href={href(id)}
+              aria-current={id === subject ? "page" : undefined}
+              className={`chip min-h-10 px-4 py-2 text-sm transition-colors duration-150 ${id === subject ? "bg-maroon text-white" : "bg-card text-ink ring-1 ring-line hover:ring-line-strong"}`}
+            >
+              {subjectName.get(id) ?? id}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {list.length === 0 ? (
         <p className="card text-muted">No official topics for this class yet. They appear once the curriculum is published.</p>
@@ -71,18 +95,23 @@ export default async function TeacherNotes({ searchParams }: { searchParams: Pro
               {list
                 .filter((t) => t.term === term)
                 .map((t) => (
-                  <li key={t.id}>
-                    <Link href={`/teacher/notes/${t.id}`} className="card-link group flex items-center justify-between gap-3 py-4">
-                      <span className="font-bold">{t.title}</span>
-                      <span className="flex shrink-0 items-center gap-2 text-sm">
-                        {myNotes.has(t.id) ? (
-                          <span className="chip bg-green-soft px-3 py-1 text-green-ink"><CheckCircle size={14} weight="fill" aria-hidden /> Your notes</span>
-                        ) : (
-                          <span className="font-extrabold text-maroon-ink">Add notes</span>
-                        )}
-                        <ArrowRight size={16} weight="bold" className="text-maroon-ink transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden />
-                      </span>
+                  <li key={t.id} className="card flex flex-wrap items-center justify-between gap-3 py-3">
+                    <Link href={`/teacher/notes/${t.id}`} className="group flex min-w-0 flex-1 items-center gap-2 font-bold hover:text-maroon-ink">
+                      <span className="min-w-0">{t.title}</span>
+                      {myNotes.has(t.id) && (
+                        <span className="chip shrink-0 bg-green-soft px-2.5 py-1 text-green-ink">
+                          <CheckCircle size={14} weight="fill" aria-hidden /> Your notes
+                        </span>
+                      )}
                     </Link>
+                    <div className="flex items-start gap-2">
+                      <QuickNoteUpload topicId={t.id} title={t.title} />
+                      <Link href={`/teacher/notes/${t.id}`} className="btn-text min-h-10 px-3 text-xs">
+                        {myNotes.has(t.id) ? <Paperclip size={16} weight="bold" aria-hidden /> : null}
+                        {myNotes.has(t.id) ? "View notes" : "Write notes"}
+                        <ArrowRight size={16} weight="bold" aria-hidden />
+                      </Link>
+                    </div>
                   </li>
                 ))}
             </ul>

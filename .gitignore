@@ -47,3 +47,6 @@ public/swe-worker*
 
 # keep the env template
 !.env.example
+
+# local production-build check
+/.next-prod/
